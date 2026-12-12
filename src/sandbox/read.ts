@@ -2,10 +2,8 @@ import { detectMediaType } from "@ai-sdk/provider-utils";
 import { tool } from "ai";
 import { isBinaryFileSync } from "isbinaryfile";
 import { z } from "zod";
+import { takeLines } from "./utils.ts";
 
-const MAX_LINES = 2000;
-const MAX_BYTES = 50 * 1024;
-const MAX_LINE_LENGTH = 2000;
 const MAX_IMAGE_BYTES = 4.5 * 1024 * 1024;
 
 const IMAGE_TYPES = new Set([
@@ -18,11 +16,6 @@ const IMAGE_TYPES = new Set([
 type ReadOutput =
   | { type: "text"; text: string }
   | { type: "image"; mediaType: string; data: string };
-
-const clampLine = (line: string) =>
-  line.length > MAX_LINE_LENGTH
-    ? `${line.slice(0, MAX_LINE_LENGTH)}… [line truncated]`
-    : line;
 
 const readImage = (bytes: Uint8Array, mediaType: string): ReadOutput => {
   const data = Buffer.from(bytes).toString("base64");
@@ -38,7 +31,11 @@ const readImage = (bytes: Uint8Array, mediaType: string): ReadOutput => {
   return { type: "image", mediaType, data };
 };
 
-const readText = (text: string, offset: number, limit: number): ReadOutput => {
+const readText = (
+  text: string,
+  offset: number,
+  limit: number | undefined
+): ReadOutput => {
   const lines = text.split("\n");
   const start = offset - 1;
 
@@ -52,18 +49,7 @@ const readText = (text: string, offset: number, limit: number): ReadOutput => {
     );
   }
 
-  const kept: string[] = [];
-  let bytes = 0;
-
-  for (const line of lines.slice(start, start + Math.min(limit, MAX_LINES))) {
-    const clamped = clampLine(line);
-    bytes += Buffer.byteLength(clamped) + 1;
-    if (bytes > MAX_BYTES) {
-      break;
-    }
-    kept.push(clamped);
-  }
-
+  const kept = takeLines(lines.slice(start), limit);
   const last = start + kept.length;
   const content = kept.join("\n");
 
@@ -98,7 +84,7 @@ export const read = tool({
       .describe("Maximum number of lines to read."),
   }),
   execute: async (
-    { path, offset = 1, limit = MAX_LINES },
+    { path, offset = 1, limit },
     { experimental_sandbox: sandbox }
   ): Promise<ReadOutput> => {
     if (!sandbox) {

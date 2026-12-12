@@ -1,30 +1,12 @@
 import { tool } from "ai";
 import { isBinaryFileSync } from "isbinaryfile";
 import { z } from "zod";
-
-const MAX_LINES = 2000;
-const MAX_BYTES = 50 * 1024;
-const MAX_LINE_LENGTH = 2000;
-
-const clampLine = (line: string) =>
-  line.length > MAX_LINE_LENGTH
-    ? `${line.slice(0, MAX_LINE_LENGTH)}… [line truncated]`
-    : line;
+import { takeLines } from "./utils.ts";
 
 const tail = (output: string) => {
   const lines = output.split("\n");
-  const kept: string[] = [];
-  let bytes = 0;
-
-  for (const line of lines.map(clampLine).toReversed()) {
-    bytes += Buffer.byteLength(line) + 1;
-    if (kept.length === MAX_LINES || bytes > MAX_BYTES) {
-      break;
-    }
-    kept.push(line);
-  }
-
-  const text = kept.toReversed().join("\n");
+  const kept = takeLines(lines.toReversed()).toReversed();
+  const text = kept.join("\n");
 
   return kept.length < lines.length
     ? `[Showing the last ${kept.length} of ${lines.length} lines. Narrow the output with grep, head, or tail.]\n${text}`
