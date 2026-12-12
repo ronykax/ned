@@ -5,8 +5,11 @@
     "": {
       "name": "ned",
       "dependencies": {
+        "@ai-sdk/provider-utils": "^5.0.91",
         "@ai-sdk/tui": "^1.0.195",
         "ai": "^7.1.4",
+        "microsandbox": "^0.8.5",
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
@@ -61,6 +64,10 @@
 
     "@clack/prompts": ["@clack/prompts@1.9.0", "", { "dependencies": { "@clack/core": "1.6.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "sisteransi": "^2.0.0" } }, "sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ=="],
 
+    "@microsandbox/core": ["@microsandbox/core@0.8.5", "", { "dependencies": { "@microsandbox/types": "0.8.5" } }, "sha512-HaEK2CQru1TRXLkO6grY5FP3nBOhsXCn1PyKKqejTi24cNfxaYKRyL7sl/cth+g/OivdCu247DODk0QJUfmKIA=="],
+
+    "@microsandbox/types": ["@microsandbox/types@0.8.5", "", {}, "sha512-SMVbyDX11dd2u8a5yslfO2FGoTH8lI4ZCb6Xo8EsFO5y4U9ezLWF4fernXMQgCWm3LXysqXm8pP5q+/uH0ZUuA=="],
+
     "@nodelib/fs.scandir": ["@nodelib/fs.scandir@2.1.5", "", { "dependencies": { "@nodelib/fs.stat": "2.0.5", "run-parallel": "^1.1.9" } }, "sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g=="],
 
     "@nodelib/fs.stat": ["@nodelib/fs.stat@2.0.5", "", {}, "sha512-RkhPPp2zrqDAQA/2jNhnztcPAlv64XdhIp7a7454A5ovI7Bukxgt7MX7udwAu3zg1DcpPU0rz3VV1SeaqvY4+A=="],
@@ -72,6 +79,16 @@
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
+
+    "@superradcompany/microsandbox-darwin-arm64": ["@superradcompany/microsandbox-darwin-arm64@0.8.5", "", { "os": "darwin", "cpu": "arm64" }, "sha512-Ws0GpqEQezo00G0Trbh3dskbF7xksf5GRUCwjHGLAoPWv4tF71qgTsFb55XPDBuoe2PsQwXqW6ufbWoQAJS6jQ=="],
+
+    "@superradcompany/microsandbox-linux-arm64-gnu": ["@superradcompany/microsandbox-linux-arm64-gnu@0.8.5", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-RbfLEb3Hz1d79a7JpsyhFBt9MwbnCl/afzQdE7U5dzaTIhvcO+JUNvgrAruL2n/lxRpw8f40rROMfph8DYVYiw=="],
+
+    "@superradcompany/microsandbox-linux-x64-gnu": ["@superradcompany/microsandbox-linux-x64-gnu@0.8.5", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-skMPS18ZF11oEbiZw24fjvf8X2X2KeJPQPXRliJ8GEQShlKMgPlTXg1gBBfRUoUu2c/JsE35LgUZgm+qdkeh/g=="],
+
+    "@superradcompany/microsandbox-win32-arm64-msvc": ["@superradcompany/microsandbox-win32-arm64-msvc@0.8.5", "", { "os": "win32", "cpu": "arm64" }, "sha512-GHpSqcTuvf25ztytJBRdGtqXFHgTwC+/I+4JGWUfmk60foSuk3u3hQSa/Pnfvt1RIYZDUbf+cCQPylW8d8ewKA=="],
+
+    "@superradcompany/microsandbox-win32-x64-msvc": ["@superradcompany/microsandbox-win32-x64-msvc@0.8.5", "", { "os": "win32", "cpu": "x64" }, "sha512-dwvWtGIExpuKt3K+MvtYohZjhHqCqEiKNOxUrBn1eH8T0DcsMZyBWcID8mTXcU0si72izKCDturlYtwlj+n6Jg=="],
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
@@ -164,6 +181,8 @@
     "merge2": ["merge2@1.4.1", "", {}, "sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg=="],
 
     "micromatch": ["micromatch@4.0.8", "", { "dependencies": { "braces": "^3.0.3", "picomatch": "^2.3.1" } }, "sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA=="],
+
+    "microsandbox": ["microsandbox@0.8.5", "", { "dependencies": { "@microsandbox/core": "0.8.5" }, "optionalDependencies": { "@superradcompany/microsandbox-darwin-arm64": "0.8.5", "@superradcompany/microsandbox-linux-arm64-gnu": "0.8.5", "@superradcompany/microsandbox-linux-x64-gnu": "0.8.5", "@superradcompany/microsandbox-win32-arm64-msvc": "0.8.5", "@superradcompany/microsandbox-win32-x64-msvc": "0.8.5" }, "bin": { "msb": "bin/microsandbox.cjs", "microsandbox": "bin/microsandbox.cjs" } }, "sha512-buoBCmbDfAzBs3JiUVCb1tx5IGXPTPf90M2uFNPhoi9oR4Xy0gHERYs/3hz2AoPb/UIMoNOeUhkJa0rE8cKliw=="],
 
     "mimic-function": ["mimic-function@5.0.1", "", {}, "sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA=="],
 
