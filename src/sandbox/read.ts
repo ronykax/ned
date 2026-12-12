@@ -1,5 +1,6 @@
 import { detectMediaType } from "@ai-sdk/provider-utils";
 import { tool } from "ai";
+import { isBinaryFileSync } from "isbinaryfile";
 import { z } from "zod";
 
 const MAX_LINES = 2000;
@@ -27,7 +28,7 @@ const readImage = (bytes: Uint8Array, mediaType: string): ReadOutput => {
   const data = Buffer.from(bytes).toString("base64");
 
   if (data.length > MAX_IMAGE_BYTES) {
-    const megabytes = (bytes.length / 1024 / 1024).toFixed(1);
+    const megabytes = (data.length / 1024 / 1024).toFixed(1);
     return {
       type: "text",
       text: `Image is too large to view (${megabytes} MB). Make it smaller first, for example with ImageMagick in bash.`,
@@ -116,7 +117,7 @@ export const read = tool({
       return readImage(bytes, mediaType);
     }
 
-    if (bytes.includes(0)) {
+    if (isBinaryFileSync(Buffer.from(bytes))) {
       return { type: "text", text: "Binary file, not shown." };
     }
 
