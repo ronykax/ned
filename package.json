@@ -13,6 +13,7 @@
     "@ai-sdk/provider-utils": "^5.0.91",
     "@ai-sdk/tui": "^1.0.195",
     "ai": "^7.1.4",
+    "isbinaryfile": "^6.0.0",
     "microsandbox": "^0.8.5",
     "zod": "^4.6.7"
   },

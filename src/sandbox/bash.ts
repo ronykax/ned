@@ -1,4 +1,5 @@
 import { tool } from "ai";
+import { isBinaryFileSync } from "isbinaryfile";
 import { z } from "zod";
 
 const MAX_LINES = 2000;
@@ -47,7 +48,7 @@ export const bash = tool({
     const { exitCode, stdout, stderr } = await sandbox.run({ command });
     const output = [stdout, stderr].filter(Boolean).join("\n").trimEnd();
 
-    const result = output.includes("\0")
+    const result = isBinaryFileSync(Buffer.from(output))
       ? "[Binary output not shown. Use the read tool to view images.]"
       : tail(output) || "(no output)";
 
