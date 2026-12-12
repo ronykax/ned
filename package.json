@@ -1,0 +1,21 @@
+{
+  "name": "ned",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "ultracite check",
+    "dev": "bun --watch src/index.ts",
+    "fix": "ultracite fix",
+    "start": "bun run src/index.ts",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/bun": "latest",
+    "ultracite": "8.3.2"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
