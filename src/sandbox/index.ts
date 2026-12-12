@@ -1,12 +1,20 @@
+import { mkdir } from "node:fs/promises";
 import { posix } from "node:path";
 import type { Experimental_SandboxSession as SandboxSession } from "ai";
 import { Sandbox } from "microsandbox";
 
 const WORKING_DIRECTORY = "/workspace";
+const HOST_WORKSPACE = process.env.SANDBOX_WORKSPACE;
+
+if (!HOST_WORKSPACE) {
+  throw new Error("SANDBOX_WORKSPACE is not set");
+}
+
+await mkdir(HOST_WORKSPACE, { recursive: true });
 
 const glacier = await Sandbox.builder("glacier")
   .image("alpine")
-  .patch((patch) => patch.mkdir(WORKING_DIRECTORY))
+  .volume(WORKING_DIRECTORY, (mount) => mount.bind(HOST_WORKSPACE))
   .workdir(WORKING_DIRECTORY)
   .connectOrCreate();
 

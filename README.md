@@ -6,4 +6,3 @@ Ned is my personal agent, rebuilt for the 293728th time.
 
 - Executor MCP
 - MCP Events
-- Mount /workspace to host
