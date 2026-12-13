@@ -2,7 +2,7 @@ import { detectMediaType } from "@ai-sdk/provider-utils";
 import { tool } from "ai";
 import { isBinaryFileSync } from "isbinaryfile";
 import { z } from "zod";
-import { takeLines } from "./utils.ts";
+import { requireSandbox, takeLines } from "../utils.ts";
 
 const MAX_IMAGE_BYTES = 4.5 * 1024 * 1024;
 
@@ -13,11 +13,11 @@ const IMAGE_TYPES = new Set([
   "image/webp",
 ]);
 
-type ReadOutput =
+type FileContent =
   | { type: "text"; text: string }
   | { type: "image"; mediaType: string; data: string };
 
-const readImage = (bytes: Uint8Array, mediaType: string): ReadOutput => {
+const readImage = (bytes: Uint8Array, mediaType: string): FileContent => {
   const data = Buffer.from(bytes).toString("base64");
 
   if (data.length > MAX_IMAGE_BYTES) {
@@ -35,7 +35,7 @@ const readText = (
   text: string,
   offset: number,
   limit: number | undefined
-): ReadOutput => {
+): FileContent => {
   const lines = text.split("\n");
   const start = offset - 1;
 
@@ -85,11 +85,9 @@ export const read = tool({
   }),
   execute: async (
     { path, offset = 1, limit },
-    { experimental_sandbox: sandbox }
-  ): Promise<ReadOutput> => {
-    if (!sandbox) {
-      throw new Error("No sandbox is available.");
-    }
+    { experimental_sandbox }
+  ): Promise<FileContent> => {
+    const sandbox = requireSandbox(experimental_sandbox);
 
     const bytes = await sandbox.readBinaryFile({ path });
 

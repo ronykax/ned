@@ -1,3 +1,5 @@
+import type { Experimental_SandboxSession as SandboxSession } from "ai";
+
 const MAX_LINES = 2000;
 const MAX_BYTES = 50 * 1024;
 const MAX_LINE_LENGTH = 2000;
@@ -21,4 +23,12 @@ export const takeLines = (lines: string[], maxLines = MAX_LINES) => {
   }
 
   return kept;
+};
+
+export const requireSandbox = (sandbox: SandboxSession | undefined) => {
+  if (!sandbox) {
+    throw new Error("No sandbox is available.");
+  }
+
+  return sandbox;
 };

@@ -1,16 +1,15 @@
 import { runAgentTUI } from "@ai-sdk/tui";
 import { ToolLoopAgent } from "ai";
-import { bash } from "./sandbox/bash.ts";
-import { edit } from "./sandbox/edit.ts";
-import { sandbox } from "./sandbox/index.ts";
-import { read } from "./sandbox/read.ts";
-import { write } from "./sandbox/write.ts";
+import { sandbox } from "./sandbox";
+import { bash } from "./sandbox/tools/bash.ts";
+import { edit } from "./sandbox/tools/edit.ts";
+import { read } from "./sandbox/tools/read.ts";
+import { write } from "./sandbox/tools/write.ts";
 
 const agent = new ToolLoopAgent({
-  model: "openai/gpt-6.2-sol",
+  model: "meta/muse-ember-1.1",
   reasoning: "low",
-  instructions:
-    "You are Ned, a helpful assistant. Give clear, concise answers.",
+  instructions: `# Instructions\n\nYou are Ned, a helpful assistant. Give clear, concise answers.\n\n## Sandbox\n\n${sandbox.description}`,
   tools: { bash, read, write, edit },
 });
 

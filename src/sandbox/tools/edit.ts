@@ -1,5 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
+import { requireSandbox } from "../utils.ts";
 
 export const edit = tool({
   description:
@@ -17,13 +18,8 @@ export const edit = tool({
       ),
     newText: z.string().describe("The text to put in its place."),
   }),
-  execute: async (
-    { path, oldText, newText },
-    { experimental_sandbox: sandbox }
-  ) => {
-    if (!sandbox) {
-      throw new Error("No sandbox is available.");
-    }
+  execute: async ({ path, oldText, newText }, { experimental_sandbox }) => {
+    const sandbox = requireSandbox(experimental_sandbox);
 
     const text = await sandbox.readTextFile({ path });
 

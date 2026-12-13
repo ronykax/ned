@@ -1,7 +1,7 @@
 import { tool } from "ai";
 import { isBinaryFileSync } from "isbinaryfile";
 import { z } from "zod";
-import { takeLines } from "./utils.ts";
+import { requireSandbox, takeLines } from "../utils.ts";
 
 const tail = (output: string) => {
   const lines = output.split("\n");
@@ -22,10 +22,8 @@ export const bash = tool({
   inputSchema: z.object({
     command: z.string().describe("The shell command to run."),
   }),
-  execute: async ({ command }, { experimental_sandbox: sandbox }) => {
-    if (!sandbox) {
-      throw new Error("No sandbox is available.");
-    }
+  execute: async ({ command }, { experimental_sandbox }) => {
+    const sandbox = requireSandbox(experimental_sandbox);
 
     const { exitCode, stdout, stderr } = await sandbox.run({ command });
     const output = [stdout, stderr].filter(Boolean).join("\n").trimEnd();
