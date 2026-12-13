@@ -1,0 +1,12 @@
+{
+  "name": "@ned/agent",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@ned/sandbox": "workspace:*",
+    "ai": "catalog:"
+  }
+}

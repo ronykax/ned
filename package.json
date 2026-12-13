@@ -3,26 +3,30 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "check": "ultracite check",
-    "fix": "ultracite fix",
-    "start": "bun src/index.ts",
-    "typecheck": "bun check"
+  "workspaces": {
+    "packages": [
+      "channels/*",
+      "core/*"
+    ],
+    "catalog": {
+      "@ai-sdk/provider-utils": "^5.0.91",
+      "@ai-sdk/tui": "^1.0.195",
+      "ai": "^7.1.4",
+      "isbinaryfile": "^6.0.0",
+      "microsandbox": "^0.8.5",
+      "zod": "^4.6.7"
+    }
   },
-  "dependencies": {
-    "@ai-sdk/provider-utils": "^5.0.91",
-    "@ai-sdk/tui": "^1.0.195",
-    "ai": "^7.1.4",
-    "isbinaryfile": "^6.0.0",
-    "microsandbox": "^0.8.5",
-    "zod": "^4.6.7"
+  "scripts": {
+    "lint": "ultracite check",
+    "lint:fix": "ultracite fix",
+    "tui": "bun --cwd channels/tui .",
+    "typecheck": "bun check"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@types/bun": "latest",
+    "typescript": "^5",
     "ultracite": "8.3.2"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
   }
 }

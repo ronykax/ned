@@ -1,0 +1,16 @@
+{
+  "name": "@ned/sandbox",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./tools/*": "./tools/*.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/provider-utils": "catalog:",
+    "ai": "catalog:",
+    "isbinaryfile": "catalog:",
+    "microsandbox": "catalog:",
+    "zod": "catalog:"
+  }
+}

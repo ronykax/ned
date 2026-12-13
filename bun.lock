@@ -4,23 +4,46 @@
   "workspaces": {
     "": {
       "name": "ned",
-      "dependencies": {
-        "@ai-sdk/provider-utils": "^5.0.91",
-        "@ai-sdk/tui": "^1.0.195",
-        "ai": "^7.1.4",
-        "isbinaryfile": "^6.0.0",
-        "microsandbox": "^0.8.5",
-        "zod": "^4.6.7",
-      },
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@types/bun": "latest",
+        "typescript": "^5",
         "ultracite": "8.3.2",
       },
-      "peerDependencies": {
-        "typescript": "^5",
+    },
+    "channels/tui": {
+      "name": "@ned/tui",
+      "dependencies": {
+        "@ai-sdk/tui": "catalog:",
+        "@ned/agent": "workspace:*",
+        "@ned/sandbox": "workspace:*",
       },
     },
+    "core/agent": {
+      "name": "@ned/agent",
+      "dependencies": {
+        "@ned/sandbox": "workspace:*",
+        "ai": "catalog:",
+      },
+    },
+    "core/sandbox": {
+      "name": "@ned/sandbox",
+      "dependencies": {
+        "@ai-sdk/provider-utils": "catalog:",
+        "ai": "catalog:",
+        "isbinaryfile": "catalog:",
+        "microsandbox": "catalog:",
+        "zod": "catalog:",
+      },
+    },
+  },
+  "catalog": {
+    "@ai-sdk/provider-utils": "^5.0.91",
+    "@ai-sdk/tui": "^1.0.195",
+    "ai": "^7.1.4",
+    "isbinaryfile": "^6.0.0",
+    "microsandbox": "^0.8.5",
+    "zod": "^4.6.7",
   },
   "packages": {
     "@ai-sdk/gateway": ["@ai-sdk/gateway@4.0.166", "", { "dependencies": { "@ai-sdk/provider": "4.0.40", "@ai-sdk/provider-utils": "5.0.91", "@vercel/oidc": "3.2.0" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-lZ3TjNFGISZNg3EkoV9N3AhL/zFu9nhu0Q+sivjY6HXsFxE6z0tm8nyicr02l20F0WGQDe0w7Dn/UA9Fhl2TrQ=="],
@@ -68,6 +91,12 @@
     "@microsandbox/core": ["@microsandbox/core@0.8.5", "", { "dependencies": { "@microsandbox/types": "0.8.5" } }, "sha512-HaEK2CQru1TRXLkO6grY5FP3nBOhsXCn1PyKKqejTi24cNfxaYKRyL7sl/cth+g/OivdCu247DODk0QJUfmKIA=="],
 
     "@microsandbox/types": ["@microsandbox/types@0.8.5", "", {}, "sha512-SMVbyDX11dd2u8a5yslfO2FGoTH8lI4ZCb6Xo8EsFO5y4U9ezLWF4fernXMQgCWm3LXysqXm8pP5q+/uH0ZUuA=="],
+
+    "@ned/agent": ["@ned/agent@workspace:core/agent"],
+
+    "@ned/sandbox": ["@ned/sandbox@workspace:core/sandbox"],
+
+    "@ned/tui": ["@ned/tui@workspace:channels/tui"],
 
     "@nodelib/fs.scandir": ["@nodelib/fs.scandir@2.1.5", "", { "dependencies": { "@nodelib/fs.stat": "2.0.5", "run-parallel": "^1.1.9" } }, "sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g=="],
 

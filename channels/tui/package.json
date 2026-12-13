@@ -1,0 +1,10 @@
+{
+  "name": "@ned/tui",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ai-sdk/tui": "catalog:",
+    "@ned/agent": "workspace:*",
+    "@ned/sandbox": "workspace:*"
+  }
+}
