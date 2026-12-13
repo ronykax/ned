@@ -8,7 +8,7 @@ import { write } from "./sandbox/tools/write.ts";
 
 const agent = new ToolLoopAgent({
   model: "meta/muse-ember-1.1",
-  reasoning: "low",
+  reasoning: "high",
   instructions: `# Instructions\n\nYou are Ned, a helpful assistant. Give clear, concise answers.\n\n## Sandbox\n\n${sandbox.description}`,
   tools: { bash, read, write, edit },
 });
