@@ -1,0 +1,1 @@
+ALTER TABLE `jobs` RENAME COLUMN "runAt" TO "run_at";

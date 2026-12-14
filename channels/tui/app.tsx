@@ -13,12 +13,9 @@ const withoutFirst = (texts: string[], text: string) => {
 };
 
 const mascot = [
-  "",
-  "   ,---.",
-  "  | o_o |",
-  "  | \\_/ |",
-  " /|_____|\\",
-  "   d   b",
+  "▄▄  ▄▄ ▄▄▄▄▄ ▄▄▄▄",
+  "███▄██ ██▄▄  ██▀██",
+  "██ ▀██ ██▄▄▄ ████▀",
 ].join("\n");
 
 const toolColors = { running: "yellow", done: "green", failed: "red" } as const;

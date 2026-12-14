@@ -6,7 +6,9 @@
     ".": "./index.ts"
   },
   "dependencies": {
+    "@ned/db": "workspace:*",
     "@ned/sandbox": "workspace:*",
-    "ai": "catalog:"
+    "ai": "catalog:",
+    "drizzle-orm": "^0.45.4"
   }
 }

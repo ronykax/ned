@@ -13,12 +13,13 @@
     }
   },
   "scripts": {
+    "channel:discord": "bun run --cwd channels/discord .",
+    "channel:tui": "bun run --cwd channels/tui .",
     "db:generate": "bun run --cwd core/db drizzle-kit generate",
     "db:migrate": "bun run --cwd core/db drizzle-kit migrate",
     "db:studio": "bun run --cwd core/db drizzle-kit studio",
     "lint": "ultracite check",
     "lint:fix": "ultracite fix",
-    "tui": "bun run --cwd channels/tui .",
     "typecheck": "bun check"
   },
   "devDependencies": {

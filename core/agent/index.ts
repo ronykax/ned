@@ -1,3 +1,5 @@
+import { db } from "@ned/db";
+import { chats } from "@ned/db/schema";
 import { sandboxSession } from "@ned/sandbox";
 import { bash } from "@ned/sandbox/tools/bash";
 import { edit } from "@ned/sandbox/tools/edit";
@@ -10,8 +12,8 @@ import type {
   UserModelMessage,
 } from "ai";
 import { experimental_createSteering, ToolLoopAgent } from "ai";
+import { eq } from "drizzle-orm";
 
-const chats = new Map<string, ModelMessage[]>();
 const steerings = new Map<string, Experimental_Steering>();
 
 const agent = new ToolLoopAgent({
@@ -27,6 +29,24 @@ ${sandboxSession.description}`,
   tools: { bash, read, write, edit },
   providerOptions: { gateway: { caching: "auto" } },
 });
+
+const loadMessages = async (chatId: string) => {
+  const chat = await db
+    .select()
+    .from(chats)
+    .where(eq(chats.channel, chatId))
+    .get();
+  return chat?.messages ?? [];
+};
+
+const appendMessages = async (chatId: string, newMessages: ModelMessage[]) => {
+  const messages = [...(await loadMessages(chatId)), ...newMessages];
+  await db
+    .insert(chats)
+    .values({ channel: chatId, messages })
+    .onConflictDoUpdate({ target: chats.channel, set: { messages } });
+  return messages;
+};
 
 export const runAgent = async ({
   chatId,
@@ -45,16 +65,14 @@ export const runAgent = async ({
   const steering = experimental_createSteering();
   steerings.set(chatId, steering);
 
-  const messages: ModelMessage[] = [...(chats.get(chatId) ?? []), userMessage];
-  chats.set(chatId, messages);
+  const messages = await appendMessages(chatId, [userMessage]);
 
   return agent.stream({
     messages,
     experimental_sandbox: sandboxSession,
     experimental_steering: steering,
-    onStepEnd: (step) => {
-      chats.set(chatId, [
-        ...(chats.get(chatId) ?? []),
+    onStepEnd: async (step) => {
+      await appendMessages(chatId, [
         ...(step.experimental_steeringMessages ?? []),
         ...step.response.messages,
       ]);
