@@ -18,19 +18,24 @@ import { read } from "./tools/read.ts";
 import { run } from "./tools/run.ts";
 import { sendFile } from "./tools/send-file.ts";
 import { write } from "./tools/write.ts";
+import { requireSandbox } from "./utils.ts";
+
+const MEMORY_INDEX_PATH = "/workspace/memory/INDEX.md";
 
 const steerings = new Map<string, Experimental_Steering>();
 
-const agent = new ToolLoopAgent({
-  model: "anthropic/claude-haiku-5.5",
-  reasoning: "high",
-  instructions: `# Instructions
+const instructions = `# Instructions
 
 You are Ned, a helpful assistant. Give clear, concise answers.
 
 ## Sandbox
 
-${sandboxSession.description}`,
+${sandboxSession.description}`;
+
+const agent = new ToolLoopAgent({
+  model: "anthropic/claude-haiku-5.5",
+  reasoning: "high",
+  instructions,
   tools: {
     run,
     read,
@@ -43,6 +48,17 @@ ${sandboxSession.description}`,
     get_time: getTime,
   },
   providerOptions: { gateway: { caching: "auto" } },
+  prepareCall: async (settings) => {
+    const sandbox = requireSandbox(settings.experimental_sandbox);
+    const indexFile = await sandbox.readTextFile({ path: MEMORY_INDEX_PATH });
+
+    return {
+      ...settings,
+      instructions: indexFile
+        ? `${instructions}\n\n## Memory\n\nContents of ${MEMORY_INDEX_PATH}:\n\n\`\`\`\n${indexFile}\n\`\`\``
+        : instructions,
+    };
+  },
 });
 
 export const loadMessages = async (chatId: string) => {
