@@ -43,7 +43,7 @@ ${sandboxSession.description}`,
   providerOptions: { gateway: { caching: "auto" } },
 });
 
-const loadMessages = async (chatId: string) => {
+export const loadMessages = async (chatId: string) => {
   const chat = await db
     .select()
     .from(chats)

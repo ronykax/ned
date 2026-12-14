@@ -1,11 +1,18 @@
-import type { TextStreamPart, ToolSet, UserModelMessage } from "ai";
+import type {
+  AssistantContent,
+  ModelMessage,
+  TextStreamPart,
+  ToolResultPart,
+  ToolSet,
+  UserModelMessage,
+} from "ai";
 
 type ToolState = "running" | "done" | "failed";
 
 type EntryContent =
   | { kind: "mascot" }
   | { kind: "user"; text: string }
-  | { kind: "text" | "reasoning"; partId: string; text: string }
+  | { kind: "text" | "reasoning"; partId?: string; text: string }
   | {
       kind: "tool";
       callId: string;
@@ -93,6 +100,62 @@ export const textOf = ({ content }: UserModelMessage) =>
 
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
+
+const failedOutputs = new Set(["error-text", "error-json", "execution-denied"]);
+
+const toolStatesOf = (messages: ModelMessage[]) =>
+  new Map(
+    messages
+      .flatMap(({ content }) =>
+        typeof content === "string" ? [] : [...content]
+      )
+      .filter((part): part is ToolResultPart => part.type === "tool-result")
+      .map((part): [string, ToolState] => [
+        part.toolCallId,
+        failedOutputs.has(part.output.type) ? "failed" : "done",
+      ])
+  );
+
+const assistantEntries = (
+  content: AssistantContent,
+  toolStates: Map<string, ToolState>
+): EntryContent[] =>
+  typeof content === "string"
+    ? [{ kind: "text", text: content }]
+    : content.flatMap((part): EntryContent[] => {
+        switch (part.type) {
+          case "text":
+          case "reasoning":
+            return [{ kind: part.type, text: part.text }];
+          case "tool-call":
+            return [
+              {
+                kind: "tool",
+                callId: part.toolCallId,
+                name: part.toolName,
+                summary: summarize(part.input),
+                state: toolStates.get(part.toolCallId) ?? "failed",
+              },
+            ];
+          default:
+            return [];
+        }
+      });
+
+export const transcriptOf = (history: ModelMessage[]): Transcript => {
+  const toolStates = toolStatesOf(history);
+  const entries = history.flatMap((message): EntryContent[] => {
+    switch (message.role) {
+      case "user":
+        return [{ kind: "user", text: textOf(message) }];
+      case "assistant":
+        return assistantEntries(message.content, toolStates);
+      default:
+        return [];
+    }
+  });
+  return settle(entries.reduce(append, initialTranscript));
+};
 
 export const reduceTranscript = (
   transcript: Transcript,

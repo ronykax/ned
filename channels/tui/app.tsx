@@ -1,11 +1,13 @@
 import { runAgent } from "@ned/agent";
-import type { TextStreamPart, ToolSet } from "ai";
+import type { ModelMessage, TextStreamPart, ToolSet } from "ai";
 import { Box, Static, Text } from "ink";
 import Spinner from "ink-spinner";
 import { useReducer, useState } from "react";
 import { PromptInput } from "./prompt-input.tsx";
 import type { Entry } from "./transcript.ts";
-import { initialTranscript, reduceTranscript, textOf } from "./transcript.ts";
+import { reduceTranscript, textOf, transcriptOf } from "./transcript.ts";
+
+export const chatId = "tui";
 
 const withoutFirst = (texts: string[], text: string) => {
   const index = texts.indexOf(text);
@@ -72,10 +74,11 @@ const EntryView = ({ entry }: { entry: Entry }) => {
   }
 };
 
-export const App = () => {
+export const App = ({ history }: { history: ModelMessage[] }) => {
   const [transcript, dispatch] = useReducer(
     reduceTranscript,
-    initialTranscript
+    history,
+    transcriptOf
   );
   const [pendingSteers, setPendingSteers] = useState<string[]>([]);
   const [runCount, setRunCount] = useState(0);
@@ -104,7 +107,7 @@ export const App = () => {
 
     try {
       const result = await runAgent({
-        chatId: "tui",
+        chatId,
         content: [{ type: "text", text: message }],
       });
 
