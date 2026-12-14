@@ -1,3 +1,4 @@
+import type { AgentResult } from "@ned/agent";
 import { REST, Routes } from "discord.js";
 import { z } from "zod";
 
@@ -8,9 +9,11 @@ export const target = z.object({
 
 export const sender = target.transform(
   ({ channelId }) =>
-    async (text: string) => {
+    async (result: AgentResult) => {
+      const content = await result.text;
+
       await new REST()
         .setToken(process.env.DISCORD_TOKEN as string)
-        .post(Routes.channelMessages(channelId), { body: { content: text } });
+        .post(Routes.channelMessages(channelId), { body: { content } });
     }
 );

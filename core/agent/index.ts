@@ -16,6 +16,7 @@ import { getTime } from "./tools/get-time.ts";
 import { listJobs } from "./tools/list-jobs.ts";
 import { read } from "./tools/read.ts";
 import { run } from "./tools/run.ts";
+import { sendFile } from "./tools/send-file.ts";
 import { write } from "./tools/write.ts";
 
 const steerings = new Map<string, Experimental_Steering>();
@@ -35,6 +36,7 @@ ${sandboxSession.description}`,
     read,
     write,
     edit,
+    send_file: sendFile,
     create_job: createJob,
     delete_job: deleteJob,
     list_jobs: listJobs,
@@ -92,3 +94,5 @@ export const runAgent = async ({
     },
   });
 };
+
+export type AgentResult = NonNullable<Awaited<ReturnType<typeof runAgent>>>;

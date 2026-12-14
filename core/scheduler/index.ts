@@ -21,7 +21,7 @@ const runJob = async (job: typeof jobs.$inferSelect) => {
 
   if (result) {
     const send = channelSender.parse(job.channel);
-    await send(await result.text);
+    await send(result);
   }
 };
 
