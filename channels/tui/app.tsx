@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { runAgent } from "@ned/agent";
 import type { TextStreamPart, ToolSet } from "ai";
 import { Box, Static, Text } from "ink";
@@ -7,8 +6,6 @@ import { useReducer, useState } from "react";
 import { PromptInput } from "./prompt-input.tsx";
 import type { Entry } from "./transcript.ts";
 import { initialTranscript, reduceTranscript, textOf } from "./transcript.ts";
-
-const chatId = randomUUID();
 
 const withoutFirst = (texts: string[], text: string) => {
   const index = texts.indexOf(text);
@@ -110,7 +107,7 @@ export const App = () => {
 
     try {
       const result = await runAgent({
-        chatId,
+        chatId: "tui",
         content: [{ type: "text", text: message }],
       });
 
