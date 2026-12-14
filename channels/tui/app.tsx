@@ -3,8 +3,8 @@ import { runAgent } from "@ned/agent";
 import type { TextStreamPart, ToolSet } from "ai";
 import { Box, Static, Text } from "ink";
 import Spinner from "ink-spinner";
-import TextInput from "ink-text-input";
 import { useReducer, useState } from "react";
+import { PromptInput } from "./prompt-input.tsx";
 import type { Entry } from "./transcript.ts";
 import { initialTranscript, reduceTranscript, textOf } from "./transcript.ts";
 
@@ -83,7 +83,6 @@ export const App = () => {
     reduceTranscript,
     initialTranscript
   );
-  const [input, setInput] = useState("");
   const [pendingSteers, setPendingSteers] = useState<string[]>([]);
   const [runCount, setRunCount] = useState(0);
   const isRunning = runCount > 0;
@@ -98,7 +97,6 @@ export const App = () => {
 
   const submit = async (value: string) => {
     const message = value.trim();
-    setInput("");
 
     if (!message) {
       return;
@@ -154,17 +152,10 @@ export const App = () => {
         </Box>
       )}
 
-      <Box>
-        <Text bold color="cyan">
-          {"› "}
-        </Text>
-        <TextInput
-          onChange={setInput}
-          onSubmit={submit}
-          placeholder={isRunning ? "Steer Ned" : "Message Ned"}
-          value={input}
-        />
-      </Box>
+      <PromptInput
+        onSubmit={submit}
+        placeholder={isRunning ? "Steer Ned" : "Message Ned"}
+      />
     </>
   );
 };
