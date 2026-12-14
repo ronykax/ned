@@ -1,4 +1,4 @@
-import type { AgentResult } from "@ned/agent";
+import type { ChannelSender } from "@ned/agent/channels";
 import { z } from "zod";
 import { callTelegram } from "./api.ts";
 
@@ -8,9 +8,10 @@ export const target = z.object({
 });
 
 export const sender = target.transform(
-  ({ chatId }) =>
-    async (result: AgentResult) => {
+  ({ chatId }): ChannelSender => ({
+    send: async (result) => {
       const text = await result.text;
       await callTelegram("sendMessage", { chat_id: chatId, text });
-    }
+    },
+  })
 );

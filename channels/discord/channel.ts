@@ -1,6 +1,10 @@
-import type { AgentResult } from "@ned/agent";
+import { basename } from "node:path";
+import type { ChannelSender } from "@ned/agent/channels";
+import { smoothStream } from "ai";
 import { REST, Routes } from "discord.js";
 import { z } from "zod";
+
+const blankLine = /\n\s*\n/u;
 
 export const target = z.object({
   name: z.literal("discord"),
@@ -8,12 +12,28 @@ export const target = z.object({
 });
 
 export const sender = target.transform(
-  ({ channelId }) =>
-    async (result: AgentResult) => {
-      const content = await result.text;
+  ({ channelId }): ChannelSender => ({
+    transform: smoothStream({ chunking: blankLine, delayInMs: null }),
+    send: async (result) => {
+      const rest = new REST().setToken(process.env.DISCORD_TOKEN as string);
+      const route = Routes.channelMessages(channelId);
 
-      await new REST()
-        .setToken(process.env.DISCORD_TOKEN as string)
-        .post(Routes.channelMessages(channelId), { body: { content } });
-    }
+      for await (const part of result.stream) {
+        if (part.type === "text-delta" && part.text.trim()) {
+          await rest.post(route, { body: { content: part.text.trim() } });
+        }
+
+        if (
+          part.type === "tool-result" &&
+          !part.dynamic &&
+          part.toolName === "send_file"
+        ) {
+          const { path, uint8Array } = part.output;
+          await rest.post(route, {
+            files: [{ name: basename(path), data: uint8Array }],
+          });
+        }
+      }
+    },
+  })
 );

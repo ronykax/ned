@@ -1,7 +1,7 @@
 import { runAgent } from "@ned/agent";
-import { smoothStream } from "ai";
 import type { Message } from "discord.js";
 import { Client, Events, GatewayIntentBits } from "discord.js";
+import { sender } from "./channel.ts";
 
 const contextOf = (message: Message<true>) => `<context>
 GUILD: ${message.guild.name} (${message.guildId})
@@ -37,19 +37,20 @@ client.on(Events.MessageCreate, async (message) => {
   );
 
   try {
+    const { transform, send } = sender.parse({
+      name: "discord",
+      channelId: message.channelId,
+    });
     const result = await runAgent({
       chatId: "discord",
       content: [
         { type: "text", text: `${contextOf(message)}\n\n${message.content}` },
       ],
-      transform: smoothStream({ chunking: "line", delayInMs: null }),
+      transform,
     });
 
-    for await (const line of result?.textStream ?? []) {
-      const content = line.trim();
-      if (content) {
-        await message.channel.send(content);
-      }
+    if (result) {
+      await send(result);
     }
   } catch (error) {
     await message.channel.send(`Error: ${errorText(error)}`);

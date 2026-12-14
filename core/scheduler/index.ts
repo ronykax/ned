@@ -14,13 +14,14 @@ const runJob = async (job: typeof jobs.$inferSelect) => {
     await db.delete(jobs).where(eq(jobs.id, job.id));
   }
 
+  const { transform, send } = channelSender.parse(job.channel);
   const result = await runAgent({
     chatId: job.channel.name,
     content: `<job>\n${job.prompt}\n</job>`,
+    transform,
   });
 
   if (result) {
-    const send = channelSender.parse(job.channel);
     await send(result);
   }
 };

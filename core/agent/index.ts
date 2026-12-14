@@ -80,6 +80,8 @@ const appendMessages = async (chatId: string, newMessages: ModelMessage[]) => {
   return messages;
 };
 
+export type AgentTransform = StreamTextTransform<typeof agent.tools>;
+
 export const runAgent = async ({
   chatId,
   content,
@@ -87,7 +89,7 @@ export const runAgent = async ({
 }: {
   chatId: string;
   content: UserContent;
-  transform?: StreamTextTransform<typeof agent.tools>;
+  transform?: AgentTransform;
 }) => {
   const userMessage: UserModelMessage = { role: "user", content };
   const outcome = await steerings.get(chatId)?.steer(userMessage);

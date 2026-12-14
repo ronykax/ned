@@ -1,6 +1,7 @@
 import * as discord from "@ned/discord/channel";
 import * as telegram from "@ned/telegram/channel";
 import { z } from "zod";
+import type { AgentResult, AgentTransform } from "./index";
 
 export const channelTarget = z.discriminatedUnion("name", [
   discord.target,
@@ -13,3 +14,8 @@ export const channelSender = z.discriminatedUnion("name", [
   discord.sender,
   telegram.sender,
 ]);
+
+export interface ChannelSender {
+  send: (result: AgentResult) => Promise<void>;
+  transform?: AgentTransform;
+}
