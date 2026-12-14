@@ -25,6 +25,7 @@ You are Ned, a helpful assistant. Give clear, concise answers.
 
 ${sandboxSession.description}`,
   tools: { bash, read, write, edit },
+  providerOptions: { gateway: { caching: "auto" } },
 });
 
 export const runAgent = async ({
