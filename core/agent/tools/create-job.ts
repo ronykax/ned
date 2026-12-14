@@ -2,13 +2,7 @@ import { db } from "@ned/db";
 import { jobs } from "@ned/db/schema";
 import { tool } from "ai";
 import { z } from "zod";
-
-const channelSchema = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("discord"),
-    channelId: z.string().describe("The Discord channel ID to post in."),
-  }),
-]);
+import { channelTarget } from "../channels.ts";
 
 export const createJob = tool({
   description:
@@ -20,7 +14,7 @@ export const createJob = tool({
       .describe(
         "What to do when the job runs, written as an instruction to yourself."
       ),
-    channel: channelSchema.describe("Where to send the answer."),
+    channel: channelTarget.describe("Where to send the answer."),
     runAt: z.iso
       .datetime({ offset: true })
       .describe(

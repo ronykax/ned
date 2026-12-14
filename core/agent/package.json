@@ -3,12 +3,15 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./channels": "./channels.ts"
   },
   "dependencies": {
     "@ai-sdk/provider-utils": "^5.0.91",
     "@ned/db": "workspace:*",
+    "@ned/discord": "workspace:*",
     "@ned/sandbox": "workspace:*",
+    "@ned/telegram": "workspace:*",
     "ai": "catalog:",
     "drizzle-orm": "^0.45.4",
     "isbinaryfile": "^6.0.0",

@@ -16,6 +16,17 @@
       "dependencies": {
         "@ned/agent": "workspace:*",
         "discord.js": "^14.28.1",
+        "zod": "^4.6.7",
+      },
+    },
+    "channels/telegram": {
+      "name": "@ned/telegram",
+      "dependencies": {
+        "@ned/agent": "workspace:*",
+        "zod": "^4.6.7",
+      },
+      "devDependencies": {
+        "@grammyjs/types": "^5.2.0",
       },
     },
     "channels/tui": {
@@ -37,7 +48,9 @@
       "dependencies": {
         "@ai-sdk/provider-utils": "^5.0.91",
         "@ned/db": "workspace:*",
+        "@ned/discord": "workspace:*",
         "@ned/sandbox": "workspace:*",
+        "@ned/telegram": "workspace:*",
         "ai": "catalog:",
         "drizzle-orm": "^0.45.4",
         "isbinaryfile": "^6.0.0",
@@ -48,6 +61,7 @@
       "name": "@ned/db",
       "dependencies": {
         "@libsql/client": "^0.18.0",
+        "@ned/agent": "workspace:*",
         "ai": "catalog:",
         "drizzle-orm": "^0.45.4",
       },
@@ -60,6 +74,14 @@
       "dependencies": {
         "ai": "catalog:",
         "microsandbox": "^0.8.5",
+      },
+    },
+    "core/scheduler": {
+      "name": "@ned/scheduler",
+      "dependencies": {
+        "@ned/agent": "workspace:*",
+        "@ned/db": "workspace:*",
+        "drizzle-orm": "^0.45.4",
       },
     },
   },
@@ -179,6 +201,8 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
+    "@grammyjs/types": ["@grammyjs/types@5.2.0", "", {}, "sha512-URnzUV3rBEkEtsHz/+/na8uDJS45eD0vXGM73Ucps2nKpdVfhT4+EyYV8lDftazVRoWN2mT2hjMzMEbSPURBhA=="],
+
     "@libsql/client": ["@libsql/client@0.18.0", "", { "dependencies": { "@libsql/core": "^0.18.0", "@libsql/hrana-client": "^0.10.0", "js-base64": "^3.7.5", "libsql": "^0.5.28", "promise-limit": "^2.7.0" } }, "sha512-zMCCo58vv7w27j7+cnt/GW+X6/Rih6cHZ86PKi0AxCMOqMfrVgG9OZ5lW2bDMJhSeOjsv2szH2nJF3A9l36UmA=="],
 
     "@libsql/core": ["@libsql/core@0.18.0", "", { "dependencies": { "js-base64": "^3.7.5" } }, "sha512-N8RR2CIpcgtbKZnXs2KVpw2lJQfinUj3I56e7qRDRpK18Hty0Rr8nr00VmFb4R/DsqOanPB/TaP3+QAQLZeXMg=="],
@@ -216,6 +240,10 @@
     "@ned/discord": ["@ned/discord@workspace:channels/discord"],
 
     "@ned/sandbox": ["@ned/sandbox@workspace:core/sandbox"],
+
+    "@ned/scheduler": ["@ned/scheduler@workspace:core/scheduler"],
+
+    "@ned/telegram": ["@ned/telegram@workspace:channels/telegram"],
 
     "@ned/tui": ["@ned/tui@workspace:channels/tui"],
 

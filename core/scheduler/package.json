@@ -1,0 +1,10 @@
+{
+  "name": "@ned/scheduler",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ned/agent": "workspace:*",
+    "@ned/db": "workspace:*",
+    "drizzle-orm": "^0.45.4"
+  }
+}
