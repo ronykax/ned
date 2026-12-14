@@ -3,6 +3,7 @@ import type { TextStreamPart, ToolSet, UserModelMessage } from "ai";
 type ToolState = "running" | "done" | "failed";
 
 type EntryContent =
+  | { kind: "mascot" }
   | { kind: "user"; text: string }
   | { kind: "text" | "reasoning"; partId: string; text: string }
   | {
@@ -26,10 +27,10 @@ export type TranscriptAction =
   | TextStreamPart<ToolSet>
   | { type: "user-message"; text: string };
 
-export const emptyTranscript: Transcript = {
-  settled: [],
+export const initialTranscript: Transcript = {
+  settled: [{ kind: "mascot", key: 0 }],
   live: [],
-  nextKey: 0,
+  nextKey: 1,
 };
 
 const append = (transcript: Transcript, content: EntryContent): Transcript => ({

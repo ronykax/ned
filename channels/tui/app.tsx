@@ -6,7 +6,7 @@ import Spinner from "ink-spinner";
 import TextInput from "ink-text-input";
 import { useReducer, useState } from "react";
 import type { Entry } from "./transcript.ts";
-import { emptyTranscript, reduceTranscript, textOf } from "./transcript.ts";
+import { initialTranscript, reduceTranscript, textOf } from "./transcript.ts";
 
 const chatId = randomUUID();
 
@@ -15,10 +15,25 @@ const withoutFirst = (texts: string[], text: string) => {
   return index === -1 ? texts : texts.toSpliced(index, 1);
 };
 
+const mascot = [
+  "",
+  "   ,---.",
+  "  | o_o |",
+  "  | \\_/ |",
+  " /|_____|\\",
+  "   d   b",
+].join("\n");
+
 const toolColors = { running: "yellow", done: "green", failed: "red" } as const;
 
 const EntryView = ({ entry }: { entry: Entry }) => {
   switch (entry.kind) {
+    case "mascot":
+      return (
+        <Box marginBottom={1}>
+          <Text bold>{mascot}</Text>
+        </Box>
+      );
     case "user":
       return (
         <Box marginBottom={1}>
@@ -64,7 +79,10 @@ const EntryView = ({ entry }: { entry: Entry }) => {
 };
 
 export const App = () => {
-  const [transcript, dispatch] = useReducer(reduceTranscript, emptyTranscript);
+  const [transcript, dispatch] = useReducer(
+    reduceTranscript,
+    initialTranscript
+  );
   const [input, setInput] = useState("");
   const [pendingSteers, setPendingSteers] = useState<string[]>([]);
   const [runCount, setRunCount] = useState(0);
