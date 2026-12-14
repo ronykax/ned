@@ -15,7 +15,7 @@ const chats = new Map<string, ModelMessage[]>();
 const steerings = new Map<string, Experimental_Steering>();
 
 const agent = new ToolLoopAgent({
-  model: "meta/muse-ember-1.1",
+  model: "anthropic/claude-haiku-5.5",
   reasoning: "high",
   instructions: `# Instructions
 
