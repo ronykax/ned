@@ -4,6 +4,7 @@ import { sandboxSession } from "@ned/sandbox";
 import type {
   Experimental_Steering,
   ModelMessage,
+  StreamTextTransform,
   UserContent,
   UserModelMessage,
 } from "ai";
@@ -82,9 +83,11 @@ const appendMessages = async (chatId: string, newMessages: ModelMessage[]) => {
 export const runAgent = async ({
   chatId,
   content,
+  transform,
 }: {
   chatId: string;
   content: UserContent;
+  transform?: StreamTextTransform<typeof agent.tools>;
 }) => {
   const userMessage: UserModelMessage = { role: "user", content };
   const outcome = await steerings.get(chatId)?.steer(userMessage);
@@ -102,6 +105,7 @@ export const runAgent = async ({
     messages,
     experimental_sandbox: sandboxSession,
     experimental_steering: steering,
+    experimental_transform: transform,
     onStepEnd: async (step) => {
       await appendMessages(chatId, [
         ...(step.experimental_steeringMessages ?? []),

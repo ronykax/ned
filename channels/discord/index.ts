@@ -1,4 +1,5 @@
 import { runAgent } from "@ned/agent";
+import { smoothStream } from "ai";
 import type { Message } from "discord.js";
 import { Client, Events, GatewayIntentBits } from "discord.js";
 
@@ -41,10 +42,14 @@ client.on(Events.MessageCreate, async (message) => {
       content: [
         { type: "text", text: `${contextOf(message)}\n\n${message.content}` },
       ],
+      transform: smoothStream({ chunking: "line", delayInMs: null }),
     });
 
-    if (result) {
-      await message.channel.send(await result.text);
+    for await (const line of result?.textStream ?? []) {
+      const content = line.trim();
+      if (content) {
+        await message.channel.send(content);
+      }
     }
   } catch (error) {
     await message.channel.send(`Error: ${errorText(error)}`);
