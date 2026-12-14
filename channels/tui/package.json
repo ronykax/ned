@@ -3,8 +3,14 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@ai-sdk/tui": "catalog:",
     "@ned/agent": "workspace:*",
-    "@ned/sandbox": "workspace:*"
+    "ai": "catalog:",
+    "ink": "^8.0.0",
+    "ink-spinner": "^5.0.0",
+    "ink-text-input": "^6.0.0",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0"
   }
 }

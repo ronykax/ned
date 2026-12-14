@@ -7,10 +7,10 @@
     "./tools/*": "./tools/*.ts"
   },
   "dependencies": {
-    "@ai-sdk/provider-utils": "catalog:",
+    "@ai-sdk/provider-utils": "^5.0.91",
     "ai": "catalog:",
-    "isbinaryfile": "catalog:",
-    "microsandbox": "catalog:",
-    "zod": "catalog:"
+    "isbinaryfile": "^6.0.0",
+    "microsandbox": "^0.8.5",
+    "zod": "^4.6.7"
   }
 }
