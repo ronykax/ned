@@ -13,7 +13,7 @@ const tail = (output: string) => {
     : text;
 };
 
-export const bash = tool({
+export const run = tool({
   description:
     "Run a shell command (sh, Alpine Linux) in the sandbox. Commands start in the working directory. " +
     "The result shows stdout, then stderr, then the exit code if it is not 0. " +

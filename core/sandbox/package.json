@@ -3,14 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.ts",
-    "./tools/*": "./tools/*.ts"
+    ".": "./index.ts"
   },
   "dependencies": {
-    "@ai-sdk/provider-utils": "^5.0.91",
     "ai": "catalog:",
-    "isbinaryfile": "^6.0.0",
-    "microsandbox": "^0.8.5",
-    "zod": "^4.6.7"
+    "microsandbox": "^0.8.5"
   }
 }

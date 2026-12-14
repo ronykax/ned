@@ -35,10 +35,13 @@
     "core/agent": {
       "name": "@ned/agent",
       "dependencies": {
+        "@ai-sdk/provider-utils": "^5.0.91",
         "@ned/db": "workspace:*",
         "@ned/sandbox": "workspace:*",
         "ai": "catalog:",
         "drizzle-orm": "^0.45.4",
+        "isbinaryfile": "^6.0.0",
+        "zod": "^4.6.7",
       },
     },
     "core/db": {
@@ -55,11 +58,8 @@
     "core/sandbox": {
       "name": "@ned/sandbox",
       "dependencies": {
-        "@ai-sdk/provider-utils": "^5.0.91",
         "ai": "catalog:",
-        "isbinaryfile": "^6.0.0",
         "microsandbox": "^0.8.5",
-        "zod": "^4.6.7",
       },
     },
   },

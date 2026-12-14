@@ -24,7 +24,7 @@ const readImage = (bytes: Uint8Array, mediaType: string): FileContent => {
     const megabytes = (data.length / 1024 / 1024).toFixed(1);
     return {
       type: "text",
-      text: `Image is too large to view (${megabytes} MB). Make it smaller first, for example with ImageMagick in bash.`,
+      text: `Image is too large to view (${megabytes} MB). Make it smaller first, for example with ImageMagick through the run tool.`,
     };
   }
 

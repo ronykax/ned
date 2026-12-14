@@ -1,10 +1,6 @@
 import { db } from "@ned/db";
 import { chats } from "@ned/db/schema";
 import { sandboxSession } from "@ned/sandbox";
-import { bash } from "@ned/sandbox/tools/bash";
-import { edit } from "@ned/sandbox/tools/edit";
-import { read } from "@ned/sandbox/tools/read";
-import { write } from "@ned/sandbox/tools/write";
 import type {
   Experimental_Steering,
   ModelMessage,
@@ -13,6 +9,14 @@ import type {
 } from "ai";
 import { experimental_createSteering, ToolLoopAgent } from "ai";
 import { eq } from "drizzle-orm";
+import { createJob } from "./tools/create-job.ts";
+import { deleteJob } from "./tools/delete-job.ts";
+import { edit } from "./tools/edit.ts";
+import { getTime } from "./tools/get-time.ts";
+import { listJobs } from "./tools/list-jobs.ts";
+import { read } from "./tools/read.ts";
+import { run } from "./tools/run.ts";
+import { write } from "./tools/write.ts";
 
 const steerings = new Map<string, Experimental_Steering>();
 
@@ -26,7 +30,16 @@ You are Ned, a helpful assistant. Give clear, concise answers.
 ## Sandbox
 
 ${sandboxSession.description}`,
-  tools: { bash, read, write, edit },
+  tools: {
+    run,
+    read,
+    write,
+    edit,
+    create_job: createJob,
+    delete_job: deleteJob,
+    list_jobs: listJobs,
+    get_time: getTime,
+  },
   providerOptions: { gateway: { caching: "auto" } },
 });
 

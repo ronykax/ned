@@ -1,0 +1,10 @@
+import { db } from "@ned/db";
+import { jobs } from "@ned/db/schema";
+import { tool } from "ai";
+import { z } from "zod";
+
+export const listJobs = tool({
+  description: "List all scheduled jobs.",
+  inputSchema: z.object({}),
+  execute: () => db.select().from(jobs),
+});
