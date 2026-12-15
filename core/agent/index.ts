@@ -49,12 +49,9 @@ const agent = new ToolLoopAgent({
     const sandbox = requireSandbox(settings.experimental_sandbox);
     const indexFile = await sandbox.readTextFile({ path: MEMORY_INDEX_PATH });
 
-    const sections = [
-      instructions,
-      sandbox.description,
-      options.channelInstructions,
-      indexFile,
-    ].filter((section): section is string => Boolean(section));
+    const sections = [instructions, options.channelInstructions, indexFile]
+      .map((section) => section?.trim())
+      .filter((section): section is string => Boolean(section));
 
     return {
       ...settings,
