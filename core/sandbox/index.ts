@@ -4,7 +4,7 @@ import type { Experimental_SandboxSession as SandboxSession } from "ai";
 import { Sandbox } from "microsandbox";
 import { env } from "./env.ts";
 
-const SANDBOX_NAME = "glacier";
+const SANDBOX_NAME = "ned-sandbox";
 const IMAGE = "ghcr.io/ronykax/ned/sandbox";
 const WORKING_DIRECTORY = "/workspace";
 
