@@ -11,7 +11,7 @@ import type {
 import { experimental_createSteering, ToolLoopAgent } from "ai";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
-import instructions from "./markdown/instructions.md" with { type: "text" };
+import instructions from "./instructions.md" with { type: "text" };
 import { bash } from "./tools/bash.ts";
 import { createJob } from "./tools/create-job.ts";
 import { deleteJob } from "./tools/delete-job.ts";
