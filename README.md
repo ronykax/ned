@@ -14,3 +14,4 @@ A personal agent.
 - Make channels show images
 - Implement a custom version of `imessage-protocol` for each channel
 - Memory repo (don't forget the Voice section)
+- Tool approvals
