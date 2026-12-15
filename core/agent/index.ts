@@ -1,5 +1,6 @@
 import { db } from "@ned/db";
 import { messages } from "@ned/db/schema";
+import { mcpTools } from "@ned/mcp";
 import { sandboxSession } from "@ned/sandbox";
 import type {
   Experimental_Steering,
@@ -56,6 +57,7 @@ const agent = new ToolLoopAgent({
 
     return {
       ...settings,
+      tools: Object.assign(await mcpTools(), settings.tools),
       instructions: sections.map((content) => ({
         role: "system" as const,
         content,

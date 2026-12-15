@@ -9,6 +9,7 @@
     "@ai-sdk/provider-utils": "catalog:",
     "@ned/channels": "workspace:*",
     "@ned/db": "workspace:*",
+    "@ned/mcp": "workspace:*",
     "@ned/sandbox": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",

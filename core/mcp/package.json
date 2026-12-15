@@ -1,0 +1,17 @@
+{
+  "name": "@ned/mcp",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "catalog:",
+    "@ned/db": "workspace:*",
+    "@t3-oss/env-core": "catalog:",
+    "ai": "catalog:",
+    "drizzle-orm": "catalog:",
+    "guarded-fetch": "^0.3.0",
+    "zod": "catalog:"
+  }
+}
