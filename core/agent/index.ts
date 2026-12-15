@@ -11,6 +11,7 @@ import type {
 import { experimental_createSteering, ToolLoopAgent } from "ai";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { compact } from "./compaction.ts";
 import instructions from "./instructions.md" with { type: "text" };
 import { bash } from "./tools/bash.ts";
 import { createJob } from "./tools/create-job.ts";
@@ -28,7 +29,7 @@ const MEMORY_INDEX_PATH = "/workspace/memory/INDEX.md";
 const steerings = new Map<string, Experimental_Steering>();
 
 const agent = new ToolLoopAgent({
-  model: "anthropic/claude-haiku-5.5",
+  model: "meta/muse-ember-1.1",
   reasoning: "high",
   callOptionsSchema: z.object({
     channelInstructions: z.string().optional(),
@@ -106,7 +107,10 @@ export const runAgent = async ({
   await appendMessages(chatId, [userMessage]);
 
   return agent.stream({
-    messages: await loadMessages(chatId),
+    messages: await compact({
+      chatId,
+      history: await loadMessages(chatId),
+    }),
     options: { channelInstructions },
     experimental_sandbox: sandboxSession,
     experimental_steering: steering,

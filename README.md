@@ -1,16 +1,14 @@
 # Ned
 
-A personal agent.
+This is my idea of a personal agent done right. Ned compacts context cleanly, keeps a small tool set, manages memory like a wiki, and doesn't cut corners on channels.
 
 ## Todo
 
 - Executor MCP
 - MCP Events
 - MCP OAuth client
-- Compaction
-- Edit sandbox session so it's an Elysia server
+- Wrap the sandbox around an Elysia server
 - `get_transcript` tool
 - Workflow SDK
-- Memory repo (don't forget the Voice section)
 - Tool approvals
 - Give it UTC time in context
