@@ -49,7 +49,7 @@ client.on(Events.MessageCreate, async (message) => {
   );
 
   try {
-    const { transform, send } = createSender({
+    const { instructions, transform, send } = createSender({
       name: "discord",
       channelId: message.channelId,
     });
@@ -58,6 +58,7 @@ client.on(Events.MessageCreate, async (message) => {
       content: [
         { type: "text", text: `${contextOf(message)}\n\n${message.content}` },
       ],
+      channelInstructions: instructions,
       transform,
     });
 

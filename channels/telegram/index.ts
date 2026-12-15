@@ -39,7 +39,10 @@ const reply = async (ctx: Filter<Context, "message:text">) => {
   const typing = setInterval(sendTyping, typingRefreshMs);
 
   try {
-    const { send } = createSender({ name: "telegram", chatId: ctx.chat.id });
+    const { instructions, send } = createSender({
+      name: "telegram",
+      chatId: ctx.chat.id,
+    });
     const result = await runAgent({
       chatId: "telegram",
       content: [
@@ -48,6 +51,7 @@ const reply = async (ctx: Filter<Context, "message:text">) => {
           text: `${contextOf(ctx.message)}\n\n${ctx.message.text}`,
         },
       ],
+      channelInstructions: instructions,
     });
 
     if (result) {

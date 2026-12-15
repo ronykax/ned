@@ -8,7 +8,6 @@ A personal agent.
 - MCP Events
 - MCP OAuth client
 - Compaction
-- Extra instructions
 - Edit sandbox session so it's an Elysia server
 - `get_transcript` tool
 - Workflow SDK

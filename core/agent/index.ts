@@ -10,6 +10,8 @@ import type {
 } from "ai";
 import { experimental_createSteering, ToolLoopAgent } from "ai";
 import { asc, eq } from "drizzle-orm";
+import { z } from "zod";
+import instructions from "./markdown/instructions.md" with { type: "text" };
 import { bash } from "./tools/bash.ts";
 import { createJob } from "./tools/create-job.ts";
 import { deleteJob } from "./tools/delete-job.ts";
@@ -25,18 +27,12 @@ const MEMORY_INDEX_PATH = "/workspace/memory/INDEX.md";
 
 const steerings = new Map<string, Experimental_Steering>();
 
-const instructions = `# Instructions
-
-You are Ned, a helpful assistant. Give clear, concise answers.
-
-## Sandbox
-
-${sandboxSession.description}`;
-
 const agent = new ToolLoopAgent({
   model: "anthropic/claude-haiku-5.5",
   reasoning: "high",
-  instructions,
+  callOptionsSchema: z.object({
+    channelInstructions: z.string().optional(),
+  }),
   tools: {
     bash,
     read,
@@ -49,15 +45,23 @@ const agent = new ToolLoopAgent({
     get_time: getTime,
   },
   providerOptions: { gateway: { caching: "auto" } },
-  prepareCall: async (settings) => {
+  prepareCall: async ({ options, ...settings }) => {
     const sandbox = requireSandbox(settings.experimental_sandbox);
     const indexFile = await sandbox.readTextFile({ path: MEMORY_INDEX_PATH });
 
+    const sections = [
+      instructions,
+      sandbox.description,
+      options.channelInstructions,
+      indexFile,
+    ].filter((section): section is string => Boolean(section));
+
     return {
       ...settings,
-      instructions: indexFile
-        ? `${instructions}\n\n## Memory\n\nContents of ${MEMORY_INDEX_PATH}:\n\n\`\`\`\n${indexFile}\n\`\`\``
-        : instructions,
+      instructions: sections.map((content) => ({
+        role: "system" as const,
+        content,
+      })),
     };
   },
 });
@@ -84,10 +88,12 @@ export type AgentTransform = StreamTextTransform<typeof agent.tools>;
 export const runAgent = async ({
   chatId,
   content,
+  channelInstructions,
   transform,
 }: {
   chatId: string;
   content: UserContent;
+  channelInstructions?: string;
   transform?: AgentTransform;
 }) => {
   const userMessage: UserModelMessage = { role: "user", content };
@@ -104,6 +110,7 @@ export const runAgent = async ({
 
   return agent.stream({
     messages: await loadMessages(chatId),
+    options: { channelInstructions },
     experimental_sandbox: sandboxSession,
     experimental_steering: steering,
     experimental_transform: transform,
@@ -119,6 +126,7 @@ export const runAgent = async ({
 export type AgentResult = NonNullable<Awaited<ReturnType<typeof runAgent>>>;
 
 export interface ChannelSender {
+  instructions?: string;
   send: (result: AgentResult) => Promise<void>;
   transform?: AgentTransform;
 }

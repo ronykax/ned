@@ -15,5 +15,5 @@
     "types": ["bun"],
     "jsx": "react-jsx"
   },
-  "include": ["channels", "core"]
+  "include": ["channels", "core", "markdown.d.ts"]
 }
