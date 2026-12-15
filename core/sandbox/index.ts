@@ -5,6 +5,7 @@ import { Sandbox } from "microsandbox";
 import { env } from "./env.ts";
 
 const SANDBOX_NAME = "glacier";
+const IMAGE = "ghcr.io/ronykax/ned/sandbox";
 const WORKING_DIRECTORY = "/workspace";
 
 const notImplemented = () => Promise.reject(new Error("Not implemented"));
@@ -20,16 +21,16 @@ if (!workspaceStats?.isDirectory()) {
 }
 
 const vm = await Sandbox.builder(SANDBOX_NAME)
-  .image("alpine")
+  .image(IMAGE)
   .volume(WORKING_DIRECTORY, (mount) => mount.bind(hostWorkspace))
   .workdir(WORKING_DIRECTORY)
   .connectOrCreate();
 
 export const sandboxSession: SandboxSession = {
-  description: `Alpine Linux sandbox. The working directory is ${WORKING_DIRECTORY}.`,
+  description: `Debian Linux sandbox. The working directory is ${WORKING_DIRECTORY}.`,
 
   run: async ({ command, workingDirectory = ".", env: commandEnv = {} }) => {
-    const output = await vm.execWith("sh", (options) =>
+    const output = await vm.execWith("bash", (options) =>
       options
         .args(["-c", command])
         .cwd(resolvePath(workingDirectory))
