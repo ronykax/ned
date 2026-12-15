@@ -1,12 +1,11 @@
 import type { ChannelTarget } from "@ned/channels";
 import type { ModelMessage } from "ai";
-import { randomUUIDv7 } from "bun";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const jobs = sqliteTable("jobs", {
   id: text()
     .primaryKey()
-    .$defaultFn(() => randomUUIDv7()),
+    .$defaultFn(() => crypto.randomUUID()),
   prompt: text().notNull(),
   channel: text({ mode: "json" }).$type<ChannelTarget>().notNull(),
   everyMs: integer("every_ms"),
