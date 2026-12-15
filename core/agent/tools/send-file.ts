@@ -1,4 +1,6 @@
+import type { Context } from "@ai-sdk/provider-utils";
 import { detectMediaType } from "@ai-sdk/provider-utils";
+import type { ToolExecutionOptions } from "ai";
 import { tool } from "ai";
 import { z } from "zod";
 import { requireSandbox } from "../utils.ts";
@@ -12,7 +14,10 @@ export const sendFile = tool({
       .string()
       .describe("File path, absolute or relative to the working directory."),
   }),
-  execute: async ({ path }, { experimental_sandbox }) => {
+  execute: async (
+    { path },
+    { experimental_sandbox }: ToolExecutionOptions<Context>
+  ) => {
     const sandbox = requireSandbox(experimental_sandbox);
 
     const uint8Array = await sandbox.readBinaryFile({ path });

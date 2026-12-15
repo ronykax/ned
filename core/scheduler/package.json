@@ -4,7 +4,10 @@
   "type": "module",
   "dependencies": {
     "@ned/agent": "workspace:*",
+    "@ned/channels": "workspace:*",
     "@ned/db": "workspace:*",
-    "drizzle-orm": "^0.45.4"
+    "@ned/discord": "workspace:*",
+    "@ned/telegram": "workspace:*",
+    "drizzle-orm": "catalog:"
   }
 }

@@ -24,17 +24,17 @@ type EntryContent =
 
 export type Entry = EntryContent & { key: number };
 
-export interface Transcript {
+interface Transcript {
   live: Entry[];
   nextKey: number;
   settled: Entry[];
 }
 
-export type TranscriptAction =
+type TranscriptAction =
   | TextStreamPart<ToolSet>
   | { type: "user-message"; text: string };
 
-export const initialTranscript: Transcript = {
+const initialTranscript: Transcript = {
   settled: [{ kind: "mascot", key: 0 }],
   live: [],
   nextKey: 1,

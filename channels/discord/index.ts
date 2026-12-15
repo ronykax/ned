@@ -3,7 +3,7 @@ import { createEnv } from "@t3-oss/env-core";
 import type { Message } from "discord.js";
 import { Client, Events, GatewayIntentBits } from "discord.js";
 import { z } from "zod";
-import { sender } from "./channel.ts";
+import { createSender } from "./channel.ts";
 import { env as channelEnv } from "./env.ts";
 
 const env = createEnv({
@@ -49,7 +49,7 @@ client.on(Events.MessageCreate, async (message) => {
   );
 
   try {
-    const { transform, send } = sender.parse({
+    const { transform, send } = createSender({
       name: "discord",
       channelId: message.channelId,
     });

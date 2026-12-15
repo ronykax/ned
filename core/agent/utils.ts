@@ -4,7 +4,7 @@ const MAX_LINES = 2000;
 const MAX_BYTES = 50 * 1024;
 const MAX_LINE_LENGTH = 2000;
 
-export const truncateLine = (line: string) =>
+const truncateLine = (line: string) =>
   line.length > MAX_LINE_LENGTH
     ? `${line.slice(0, MAX_LINE_LENGTH)}… [line truncated]`
     : line;

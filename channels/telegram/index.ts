@@ -1,9 +1,11 @@
-import type { Message, Update } from "@grammyjs/types";
 import { runAgent } from "@ned/agent";
 import { createEnv } from "@t3-oss/env-core";
 import { serve } from "bun";
+import type { Context, Filter } from "grammy";
+import { Bot, webhookCallback } from "grammy";
+import type { Message } from "grammy/types";
 import { z } from "zod";
-import { callTelegram } from "./api.ts";
+import { createSender } from "./channel.ts";
 import { env as channelEnv } from "./env.ts";
 
 const env = createEnv({
@@ -11,7 +13,6 @@ const env = createEnv({
     TELEGRAM_USER_ID: z.coerce.number().int(),
     TELEGRAM_WEBHOOK_URL: z.url(),
     TELEGRAM_WEBHOOK_SECRET: z.string(),
-    PORT: z.coerce.number().int().positive().default(3000),
   },
   extends: [channelEnv],
   runtimeEnv: process.env,
@@ -31,63 +32,53 @@ USER ID: ${from?.id}
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-const reply = async (message: Message) => {
-  const chatId = message.chat.id;
-  const sendTyping = () =>
-    callTelegram("sendChatAction", { chat_id: chatId, action: "typing" });
+const reply = async (ctx: Filter<Context, "message:text">) => {
+  const sendTyping = () => ctx.replyWithChatAction("typing");
 
   await sendTyping();
   const typing = setInterval(sendTyping, typingRefreshMs);
 
   try {
+    const { send } = createSender({ name: "telegram", chatId: ctx.chat.id });
     const result = await runAgent({
       chatId: "telegram",
       content: [
-        { type: "text", text: `${contextOf(message)}\n\n${message.text}` },
+        {
+          type: "text",
+          text: `${contextOf(ctx.message)}\n\n${ctx.message.text}`,
+        },
       ],
     });
 
     if (result) {
-      await callTelegram("sendMessage", {
-        chat_id: chatId,
-        text: await result.text,
-      });
+      await send(result);
     }
   } catch (error) {
-    await callTelegram("sendMessage", {
-      chat_id: chatId,
-      text: `Error: ${errorText(error)}`,
-    });
+    await ctx.reply(`Error: ${errorText(error)}`);
   } finally {
     clearInterval(typing);
   }
 };
 
-await callTelegram("setWebhook", {
-  url: env.TELEGRAM_WEBHOOK_URL,
+const bot = new Bot(env.TELEGRAM_BOT_TOKEN);
+
+bot.on("message:text", (ctx) => {
+  if (ctx.from.id === env.TELEGRAM_USER_ID) {
+    // Answer the webhook right away; Telegram resends updates that take too long.
+    reply(ctx).catch(console.error);
+  }
+});
+
+await bot.api.setWebhook(env.TELEGRAM_WEBHOOK_URL, {
   secret_token: env.TELEGRAM_WEBHOOK_SECRET,
 });
 
 serve({
-  port: env.PORT,
   routes: {
     "/": {
-      POST: async (request) => {
-        const secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
-
-        if (secret !== env.TELEGRAM_WEBHOOK_SECRET) {
-          return new Response(null, { status: 401 });
-        }
-
-        const { message } = (await request.json()) as Update;
-
-        if (message?.text && message.from?.id === env.TELEGRAM_USER_ID) {
-          // Answer the webhook right away; Telegram resends updates that take too long.
-          reply(message).catch(console.error);
-        }
-
-        return new Response();
-      },
+      POST: webhookCallback(bot, "bun", {
+        secretToken: env.TELEGRAM_WEBHOOK_SECRET,
+      }),
     },
   },
 });

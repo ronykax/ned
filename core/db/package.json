@@ -8,11 +8,11 @@
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
-    "@ned/agent": "workspace:*",
-    "@t3-oss/env-core": "^0.13.11",
+    "@ned/channels": "workspace:*",
+    "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",
-    "drizzle-orm": "^0.45.4",
-    "zod": "^4.6.7"
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "drizzle-kit": "^0.31.11"

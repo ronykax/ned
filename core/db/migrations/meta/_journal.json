@@ -43,6 +43,20 @@
       "when": 1797262160868,
       "tag": "0005_every_ms_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797299227393,
+      "tag": "0006_drop_chats",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797299231513,
+      "tag": "0007_create_messages",
+      "breakpoints": true
     }
   ]
 }

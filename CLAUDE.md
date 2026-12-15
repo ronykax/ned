@@ -9,6 +9,13 @@ Rony's personal agent.
 - Write code that is clean and conventional enough to explain itself, so it doesn't need comments. When code needs a comment to be understood, rename or restructure the code first. Only comment a real gotcha the code can't show, like a quirk of an outside API or a race condition. Never comment what a line does.
 - Prefer a `package.json` script over the bare command it wraps.
 
+### Environment variables
+
+- Validate environment variables with `@t3-oss/env-core`. Each package keeps its schema in its own `env.ts`.
+- A module that other packages import must validate only the variables it uses. A missing variable stops every process that imports the module.
+- Validate variables that only an entry point uses in that entry point, and add the package schema with `extends`.
+- Add each new variable to `.env.example`.
+
 ### Drizzle
 
 - Never edit files in `core/db/migrations/` by hand. This includes the SQL migrations, the `meta/` snapshots, and `_journal.json`. Hand edits break the next `bun run db:generate`.

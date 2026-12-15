@@ -7,10 +7,9 @@
   },
   "dependencies": {
     "@ned/agent": "workspace:*",
-    "@t3-oss/env-core": "^0.13.11",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@grammyjs/types": "^5.2.0"
+    "@ned/channels": "workspace:*",
+    "@t3-oss/env-core": "catalog:",
+    "grammy": "^1.48.0",
+    "zod": "catalog:"
   }
 }

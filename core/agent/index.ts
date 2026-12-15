@@ -1,5 +1,5 @@
 import { db } from "@ned/db";
-import { chats } from "@ned/db/schema";
+import { messages } from "@ned/db/schema";
 import { sandboxSession } from "@ned/sandbox";
 import type {
   Experimental_Steering,
@@ -9,14 +9,14 @@ import type {
   UserModelMessage,
 } from "ai";
 import { experimental_createSteering, ToolLoopAgent } from "ai";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
+import { bash } from "./tools/bash.ts";
 import { createJob } from "./tools/create-job.ts";
 import { deleteJob } from "./tools/delete-job.ts";
 import { edit } from "./tools/edit.ts";
 import { getTime } from "./tools/get-time.ts";
 import { listJobs } from "./tools/list-jobs.ts";
 import { read } from "./tools/read.ts";
-import { run } from "./tools/run.ts";
 import { sendFile } from "./tools/send-file.ts";
 import { write } from "./tools/write.ts";
 import { requireSandbox } from "./utils.ts";
@@ -38,7 +38,7 @@ const agent = new ToolLoopAgent({
   reasoning: "high",
   instructions,
   tools: {
-    run,
+    bash,
     read,
     write,
     edit,
@@ -63,21 +63,20 @@ const agent = new ToolLoopAgent({
 });
 
 export const loadMessages = async (chatId: string) => {
-  const chat = await db
-    .select()
-    .from(chats)
-    .where(eq(chats.channel, chatId))
-    .get();
-  return chat?.messages ?? [];
+  const rows = await db
+    .select({ message: messages.message })
+    .from(messages)
+    .where(eq(messages.chatId, chatId))
+    .orderBy(asc(messages.id));
+  return rows.map((row) => row.message);
 };
 
 const appendMessages = async (chatId: string, newMessages: ModelMessage[]) => {
-  const messages = [...(await loadMessages(chatId)), ...newMessages];
-  await db
-    .insert(chats)
-    .values({ channel: chatId, messages })
-    .onConflictDoUpdate({ target: chats.channel, set: { messages } });
-  return messages;
+  if (newMessages.length > 0) {
+    await db
+      .insert(messages)
+      .values(newMessages.map((message) => ({ chatId, message })));
+  }
 };
 
 export type AgentTransform = StreamTextTransform<typeof agent.tools>;
@@ -101,10 +100,10 @@ export const runAgent = async ({
   const steering = experimental_createSteering();
   steerings.set(chatId, steering);
 
-  const messages = await appendMessages(chatId, [userMessage]);
+  await appendMessages(chatId, [userMessage]);
 
   return agent.stream({
-    messages,
+    messages: await loadMessages(chatId),
     experimental_sandbox: sandboxSession,
     experimental_steering: steering,
     experimental_transform: transform,
@@ -118,3 +117,8 @@ export const runAgent = async ({
 };
 
 export type AgentResult = NonNullable<Awaited<ReturnType<typeof runAgent>>>;
+
+export interface ChannelSender {
+  send: (result: AgentResult) => Promise<void>;
+  transform?: AgentTransform;
+}

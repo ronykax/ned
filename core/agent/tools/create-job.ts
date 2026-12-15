@@ -1,8 +1,8 @@
+import { channelTarget } from "@ned/channels";
 import { db } from "@ned/db";
 import { jobs } from "@ned/db/schema";
 import { tool } from "ai";
 import { z } from "zod";
-import { channelTarget } from "../channels.ts";
 
 export const createJob = tool({
   description:
@@ -19,9 +19,9 @@ export const createJob = tool({
       .datetime({ offset: true })
       .describe(
         "When to run first, as an ISO 8601 date and time with an offset."
-      ),
+      )
+      .transform((value) => new Date(value)),
     everyMs: z
-      .number()
       .int()
       .positive()
       .optional()
@@ -30,7 +30,7 @@ export const createJob = tool({
   execute: async ({ prompt, channel, runAt, everyMs }) => {
     const [job] = await db
       .insert(jobs)
-      .values({ prompt, channel, runAt: new Date(runAt), everyMs })
+      .values({ prompt, channel, runAt, everyMs })
       .returning();
 
     return job;

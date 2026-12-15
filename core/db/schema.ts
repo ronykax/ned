@@ -1,18 +1,24 @@
-import type { ChannelTarget } from "@ned/agent/channels";
+import type { ChannelTarget } from "@ned/channels";
 import type { ModelMessage } from "ai";
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { randomUUIDv7 } from "bun";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const jobs = sqliteTable("jobs", {
   id: text()
     .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
+    .$defaultFn(() => randomUUIDv7()),
   prompt: text().notNull(),
   channel: text({ mode: "json" }).$type<ChannelTarget>().notNull(),
   everyMs: integer("every_ms"),
   runAt: integer("run_at", { mode: "timestamp" }).notNull(),
 });
 
-export const chats = sqliteTable("chats", {
-  channel: text().primaryKey(),
-  messages: text({ mode: "json" }).$type<ModelMessage[]>().notNull(),
-});
+export const messages = sqliteTable(
+  "messages",
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    chatId: text("chat_id").notNull(),
+    message: text({ mode: "json" }).$type<ModelMessage>().notNull(),
+  },
+  (table) => [index("messages_chat_id_idx").on(table.chatId)]
+);

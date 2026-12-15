@@ -7,9 +7,10 @@
   },
   "dependencies": {
     "@ned/agent": "workspace:*",
-    "@t3-oss/env-core": "^0.13.11",
+    "@ned/channels": "workspace:*",
+    "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",
     "discord.js": "^14.28.1",
-    "zod": "^4.6.7"
+    "zod": "catalog:"
   }
 }

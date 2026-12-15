@@ -1,17 +1,12 @@
-import type { ChannelSender } from "@ned/agent/channels";
-import { z } from "zod";
-import { callTelegram } from "./api.ts";
+import type { ChannelSender } from "@ned/agent";
+import type { TelegramTarget } from "@ned/channels";
+import { Api } from "grammy";
+import { env } from "./env.ts";
 
-export const target = z.object({
-  name: z.literal("telegram"),
-  chatId: z.number().describe("The Telegram chat ID to post in."),
+const api = new Api(env.TELEGRAM_BOT_TOKEN);
+
+export const createSender = ({ chatId }: TelegramTarget): ChannelSender => ({
+  send: async (result) => {
+    await api.sendMessage(chatId, await result.text);
+  },
 });
-
-export const sender = target.transform(
-  ({ chatId }): ChannelSender => ({
-    send: async (result) => {
-      const text = await result.text;
-      await callTelegram("sendMessage", { chat_id: chatId, text });
-    },
-  })
-);

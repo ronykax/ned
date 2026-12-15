@@ -1,4 +1,6 @@
+import type { Context } from "@ai-sdk/provider-utils";
 import { detectMediaType } from "@ai-sdk/provider-utils";
+import type { ToolExecutionOptions } from "ai";
 import { tool } from "ai";
 import { isBinaryFileSync } from "isbinaryfile";
 import { z } from "zod";
@@ -18,13 +20,13 @@ type FileContent =
   | { type: "image"; mediaType: string; data: string };
 
 const readImage = (bytes: Uint8Array, mediaType: string): FileContent => {
-  const data = Buffer.from(bytes).toString("base64");
+  const data = bytes.toBase64();
 
   if (data.length > MAX_IMAGE_BYTES) {
     const megabytes = (data.length / 1024 / 1024).toFixed(1);
     return {
       type: "text",
-      text: `Image is too large to view (${megabytes} MB). Make it smaller first, for example with ImageMagick through the run tool.`,
+      text: `Image is too large to view (${megabytes} MB). Make it smaller first, for example with ImageMagick through the bash tool.`,
     };
   }
 
@@ -71,13 +73,11 @@ export const read = tool({
       .string()
       .describe("File path, absolute or relative to the working directory."),
     offset: z
-      .number()
       .int()
       .positive()
       .optional()
       .describe("Line number to start at, from 1."),
     limit: z
-      .number()
       .int()
       .positive()
       .optional()
@@ -85,7 +85,7 @@ export const read = tool({
   }),
   execute: async (
     { path, offset = 1, limit },
-    { experimental_sandbox }
+    { experimental_sandbox }: ToolExecutionOptions<Context>
   ): Promise<FileContent> => {
     const sandbox = requireSandbox(experimental_sandbox);
 

@@ -9,7 +9,11 @@
       "core/*"
     ],
     "catalog": {
-      "ai": "^7.1.4"
+      "@ai-sdk/provider-utils": "5.0.91",
+      "@t3-oss/env-core": "^0.13.11",
+      "ai": "^7.1.4",
+      "drizzle-orm": "^0.45.4",
+      "zod": "^4.6.7"
     }
   },
   "scripts": {
@@ -27,7 +31,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@types/bun": "latest",
-    "typescript": "^5",
+    "typescript": "^7",
     "ultracite": "8.3.2"
   }
 }
