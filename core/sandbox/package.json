@@ -6,7 +6,9 @@
     ".": "./index.ts"
   },
   "dependencies": {
+    "@t3-oss/env-core": "^0.13.11",
     "ai": "catalog:",
-    "microsandbox": "^0.8.5"
+    "microsandbox": "^0.8.5",
+    "zod": "^4.6.7"
   }
 }

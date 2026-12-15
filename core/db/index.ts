@@ -1,11 +1,6 @@
 import { drizzle } from "drizzle-orm/libsql";
-
-const url = process.env.DATABASE_URL;
-
-if (!url) {
-  throw new Error("DATABASE_URL is not set");
-}
+import { env } from "./env.ts";
 
 export const db = drizzle({
-  connection: { url, authToken: process.env.DATABASE_AUTH_TOKEN },
+  connection: { url: env.DATABASE_URL, authToken: env.DATABASE_AUTH_TOKEN },
 });

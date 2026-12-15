@@ -13,15 +13,15 @@
     }
   },
   "scripts": {
-    "channel:discord": "bun run --cwd channels/discord .",
-    "channel:telegram": "bun run --cwd channels/telegram .",
-    "channel:tui": "bun run --cwd channels/tui .",
-    "db:generate": "bun run --cwd core/db drizzle-kit generate",
-    "db:migrate": "bun run --cwd core/db drizzle-kit migrate",
-    "db:studio": "bun run --cwd core/db drizzle-kit studio",
+    "channel:discord": "bun run --cwd channels/discord --env-file=../../.env .",
+    "channel:telegram": "bun run --cwd channels/telegram --env-file=../../.env .",
+    "channel:tui": "bun run --cwd channels/tui --env-file=../../.env .",
+    "db:generate": "bun run --cwd core/db --env-file=../../.env drizzle-kit generate",
+    "db:migrate": "bun run --cwd core/db --env-file=../../.env drizzle-kit migrate",
+    "db:studio": "bun run --cwd core/db --env-file=../../.env drizzle-kit studio",
     "lint": "ultracite check",
     "lint:fix": "ultracite fix",
-    "scheduler": "bun run --cwd core/scheduler .",
+    "scheduler": "bun run --cwd core/scheduler --env-file=../../.env .",
     "typecheck": "bun check"
   },
   "devDependencies": {

@@ -9,8 +9,10 @@
   "dependencies": {
     "@libsql/client": "^0.18.0",
     "@ned/agent": "workspace:*",
+    "@t3-oss/env-core": "^0.13.11",
     "ai": "catalog:",
-    "drizzle-orm": "^0.45.4"
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "drizzle-kit": "^0.31.11"

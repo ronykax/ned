@@ -12,6 +12,7 @@
     "@ned/discord": "workspace:*",
     "@ned/sandbox": "workspace:*",
     "@ned/telegram": "workspace:*",
+    "@t3-oss/env-core": "^0.13.11",
     "ai": "catalog:",
     "drizzle-orm": "^0.45.4",
     "isbinaryfile": "^6.0.0",

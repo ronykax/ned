@@ -1,7 +1,19 @@
 import { runAgent } from "@ned/agent";
+import { createEnv } from "@t3-oss/env-core";
 import type { Message } from "discord.js";
 import { Client, Events, GatewayIntentBits } from "discord.js";
+import { z } from "zod";
 import { sender } from "./channel.ts";
+import { env as channelEnv } from "./env.ts";
+
+const env = createEnv({
+  server: {
+    DISCORD_USER_ID: z.string(),
+  },
+  extends: [channelEnv],
+  runtimeEnv: process.env,
+  emptyStringAsUndefined: true,
+});
 
 const contextOf = (message: Message<true>) => `<context>
 GUILD: ${message.guild.name} (${message.guildId})
@@ -26,7 +38,7 @@ const client = new Client({
 });
 
 client.on(Events.MessageCreate, async (message) => {
-  if (!message.inGuild() || message.author.id !== process.env.DISCORD_USER_ID) {
+  if (!message.inGuild() || message.author.id !== env.DISCORD_USER_ID) {
     return;
   }
 
@@ -59,7 +71,7 @@ client.on(Events.MessageCreate, async (message) => {
   }
 });
 
-await client.login();
+await client.login(env.DISCORD_TOKEN);
 
 console.log(`
 ▄▄  ▄▄ ▄▄▄▄▄ ▄▄▄▄

@@ -1,4 +1,5 @@
 import type { ApiMethods, Opts } from "@grammyjs/types";
+import { env } from "./env.ts";
 
 type Method = keyof ApiMethods<never>;
 
@@ -13,7 +14,7 @@ export const callTelegram = async <M extends Method>(
   params: Opts<never>[M]
 ) => {
   const response = await fetch(
-    `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`,
+    `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

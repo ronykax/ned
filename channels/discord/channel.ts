@@ -3,6 +3,7 @@ import type { ChannelSender } from "@ned/agent/channels";
 import { smoothStream } from "ai";
 import { REST, Routes } from "discord.js";
 import { z } from "zod";
+import { env } from "./env.ts";
 
 const blankLine = /\n\s*\n/u;
 
@@ -15,7 +16,7 @@ export const sender = target.transform(
   ({ channelId }): ChannelSender => ({
     transform: smoothStream({ chunking: blankLine, delayInMs: null }),
     send: async (result) => {
-      const rest = new REST().setToken(process.env.DISCORD_TOKEN as string);
+      const rest = new REST().setToken(env.DISCORD_TOKEN);
       const route = Routes.channelMessages(channelId);
 
       for await (const part of result.stream) {

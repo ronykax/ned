@@ -2,6 +2,7 @@ import { stat } from "node:fs/promises";
 import { posix } from "node:path";
 import type { Experimental_SandboxSession as SandboxSession } from "ai";
 import { Sandbox } from "microsandbox";
+import { env } from "./env.ts";
 
 const SANDBOX_NAME = "glacier";
 const WORKING_DIRECTORY = "/workspace";
@@ -10,11 +11,7 @@ const notImplemented = () => Promise.reject(new Error("Not implemented"));
 
 const resolvePath = (path: string) => posix.resolve(WORKING_DIRECTORY, path);
 
-const hostWorkspace = process.env.SANDBOX_WORKSPACE;
-
-if (!hostWorkspace) {
-  throw new Error("SANDBOX_WORKSPACE is not set");
-}
+const hostWorkspace = env.SANDBOX_WORKSPACE;
 
 const workspaceStats = await stat(hostWorkspace).catch(() => null);
 
@@ -31,9 +28,12 @@ const vm = await Sandbox.builder(SANDBOX_NAME)
 export const sandboxSession: SandboxSession = {
   description: `Alpine Linux sandbox. The working directory is ${WORKING_DIRECTORY}.`,
 
-  run: async ({ command, workingDirectory = ".", env = {} }) => {
+  run: async ({ command, workingDirectory = ".", env: commandEnv = {} }) => {
     const output = await vm.execWith("sh", (options) =>
-      options.args(["-c", command]).cwd(resolvePath(workingDirectory)).envs(env)
+      options
+        .args(["-c", command])
+        .cwd(resolvePath(workingDirectory))
+        .envs(commandEnv)
     );
 
     return {

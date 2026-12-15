@@ -15,6 +15,7 @@
       "name": "@ned/discord",
       "dependencies": {
         "@ned/agent": "workspace:*",
+        "@t3-oss/env-core": "^0.13.11",
         "ai": "catalog:",
         "discord.js": "^14.28.1",
         "zod": "^4.6.7",
@@ -24,6 +25,7 @@
       "name": "@ned/telegram",
       "dependencies": {
         "@ned/agent": "workspace:*",
+        "@t3-oss/env-core": "^0.13.11",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -52,6 +54,7 @@
         "@ned/discord": "workspace:*",
         "@ned/sandbox": "workspace:*",
         "@ned/telegram": "workspace:*",
+        "@t3-oss/env-core": "^0.13.11",
         "ai": "catalog:",
         "drizzle-orm": "^0.45.4",
         "isbinaryfile": "^6.0.0",
@@ -63,8 +66,10 @@
       "dependencies": {
         "@libsql/client": "^0.18.0",
         "@ned/agent": "workspace:*",
+        "@t3-oss/env-core": "^0.13.11",
         "ai": "catalog:",
         "drizzle-orm": "^0.45.4",
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "drizzle-kit": "^0.31.11",
@@ -73,8 +78,10 @@
     "core/sandbox": {
       "name": "@ned/sandbox",
       "dependencies": {
+        "@t3-oss/env-core": "^0.13.11",
         "ai": "catalog:",
         "microsandbox": "^0.8.5",
+        "zod": "^4.6.7",
       },
     },
     "core/scheduler": {
@@ -277,6 +284,8 @@
     "@superradcompany/microsandbox-win32-arm64-msvc": ["@superradcompany/microsandbox-win32-arm64-msvc@0.8.5", "", { "os": "win32", "cpu": "arm64" }, "sha512-GHpSqcTuvf25ztytJBRdGtqXFHgTwC+/I+4JGWUfmk60foSuk3u3hQSa/Pnfvt1RIYZDUbf+cCQPylW8d8ewKA=="],
 
     "@superradcompany/microsandbox-win32-x64-msvc": ["@superradcompany/microsandbox-win32-x64-msvc@0.8.5", "", { "os": "win32", "cpu": "x64" }, "sha512-dwvWtGIExpuKt3K+MvtYohZjhHqCqEiKNOxUrBn1eH8T0DcsMZyBWcID8mTXcU0si72izKCDturlYtwlj+n6Jg=="],
+
+    "@t3-oss/env-core": ["@t3-oss/env-core@0.13.11", "", { "peerDependencies": { "arktype": "^2.1.0", "typescript": ">=5.0.0", "valibot": "^1.0.0-beta.7 || ^1.0.0", "zod": "^3.24.0 || ^4.0.0" }, "optionalPeers": ["arktype", "typescript", "valibot", "zod"] }, "sha512-sM7GYY+KL7H/Hl0BE0inWfk3nRHZOLhmVn7sHGxaZt9FAR6KqREXAE+6TqKfiavfXmpRxO/OZ2QgKRd+oiBYRQ=="],
 
     "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
 
