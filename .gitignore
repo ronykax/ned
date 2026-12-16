@@ -1,4 +1,5 @@
 workspace/
+.brain/
 node_modules/
 dist/
 out/
