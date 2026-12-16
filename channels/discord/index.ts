@@ -1,4 +1,5 @@
 import { runAgent } from "@ned/agent";
+import type { DiscordTarget } from "@ned/channels";
 import { createEnv } from "@t3-oss/env-core";
 import type { Message } from "discord.js";
 import { Client, Events, GatewayIntentBits } from "discord.js";
@@ -49,15 +50,17 @@ client.on(Events.MessageCreate, async (message) => {
   );
 
   try {
-    const { instructions, transform, send } = createSender({
+    const channel: DiscordTarget = {
       name: "discord",
       channelId: message.channelId,
-    });
+    };
+    const { instructions, transform, send } = createSender(channel);
     const result = await runAgent({
       chatId: "discord",
       content: [
         { type: "text", text: `${contextOf(message)}\n\n${message.content}` },
       ],
+      channel,
       channelInstructions: instructions,
       transform,
     });

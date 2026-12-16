@@ -32,6 +32,7 @@ const runJob = async (job: typeof jobs.$inferSelect) => {
   const result = await runAgent({
     chatId: job.channel.name,
     content: [{ type: "text", text: `<job>\n${job.prompt}\n</job>` }],
+    channel: job.channel,
     channelInstructions: instructions,
     transform,
   });

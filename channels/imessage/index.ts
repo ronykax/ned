@@ -31,6 +31,7 @@ const reply = async ({ target, text }: IncomingText) => {
     const result = await runAgent({
       chatId: "imessage",
       content: [{ type: "text", text }],
+      channel: target,
       channelInstructions: instructions,
       transform,
     });

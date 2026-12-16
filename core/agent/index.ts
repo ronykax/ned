@@ -1,3 +1,5 @@
+import type { ChannelTarget } from "@ned/channels";
+import { channelTarget } from "@ned/channels";
 import { db } from "@ned/db";
 import { messages } from "@ned/db/schema";
 import { isSandboxRunning, sandboxSession } from "@ned/sandbox";
@@ -42,6 +44,7 @@ const agent = new ToolLoopAgent({
   model: "meta/muse-ember-1.1",
   reasoning: "high",
   callOptionsSchema: z.object({
+    channel: channelTarget.optional(),
     channelInstructions: z.string().optional(),
   }),
   tools: {
@@ -54,6 +57,7 @@ const agent = new ToolLoopAgent({
     delete_job: deleteJob,
     list_jobs: listJobs,
   },
+  toolsContext: { create_job: {} },
   providerOptions: { gateway: { caching: "auto" } },
   prepareCall: async ({ options, ...settings }) => {
     const indexFile = await settings.experimental_sandbox?.readTextFile({
@@ -70,6 +74,7 @@ const agent = new ToolLoopAgent({
         role: "system" as const,
         content,
       })),
+      toolsContext: { create_job: { channel: options.channel } },
     };
   },
 });
@@ -96,11 +101,13 @@ export type AgentTransform = StreamTextTransform<typeof agent.tools>;
 export const runAgent = async ({
   chatId,
   content,
+  channel,
   channelInstructions,
   transform,
 }: {
   chatId: string;
   content: Exclude<UserContent, string>;
+  channel?: ChannelTarget;
   channelInstructions?: string;
   transform?: AgentTransform;
 }) => {
@@ -128,7 +135,7 @@ export const runAgent = async ({
       chatId,
       history: await loadMessages(chatId),
     }),
-    options: { channelInstructions },
+    options: { channel, channelInstructions },
     experimental_sandbox: (await isSandboxRunning())
       ? sandboxSession
       : undefined,

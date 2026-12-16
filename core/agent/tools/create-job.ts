@@ -6,7 +6,7 @@ import { z } from "zod";
 
 export const createJob = tool({
   description:
-    "Schedule a job. When it runs, you get the prompt and your answer goes to the channel. " +
+    "Schedule a job. When it runs, you get the prompt and your answer goes to this chat. " +
     "Give everyMs to repeat the job; leave it out to run it once.",
   inputSchema: z.object({
     prompt: z
@@ -14,7 +14,6 @@ export const createJob = tool({
       .describe(
         "What to do when the job runs, written as an instruction to yourself."
       ),
-    channel: channelTarget.describe("Where to send the answer."),
     runAt: z.iso
       .datetime({ offset: true })
       .describe(
@@ -27,11 +26,16 @@ export const createJob = tool({
       .optional()
       .describe("How often to repeat, in milliseconds."),
   }),
-  execute: async ({ prompt, channel, runAt, everyMs }) => {
+  contextSchema: z.object({ channel: channelTarget.optional() }),
+  execute: async ({ prompt, runAt, everyMs }, { context: { channel } }) => {
+    if (!channel) {
+      throw new Error("This chat cannot receive jobs.");
+    }
+
     const [job] = await db
       .insert(jobs)
       .values({ prompt, channel, runAt, everyMs })
-      .returning();
+      .returning({ id: jobs.id });
 
     return job;
   },
