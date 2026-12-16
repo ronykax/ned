@@ -8,7 +8,11 @@
   "dependencies": {
     "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",
-    "microsandbox": "^0.8.5",
+    "dockerode": "^5.0.1",
+    "elysia": "^1.4.32",
     "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/dockerode": "^4.0.2"
   }
 }

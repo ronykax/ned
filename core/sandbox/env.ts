@@ -3,7 +3,8 @@ import { z } from "zod";
 
 export const env = createEnv({
   server: {
-    SANDBOX_WORKSPACE: z.string(),
+    SANDBOX_URL: z.url(),
+    SANDBOX_TOKEN: z.string(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

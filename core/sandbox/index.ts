@@ -1,77 +1,110 @@
-import { stat } from "node:fs/promises";
-import { posix } from "node:path";
-import type { Experimental_SandboxSession as SandboxSession } from "ai";
-import { Sandbox } from "microsandbox";
+import type { Experimental_SandboxSession } from "ai";
 import { env } from "./env.ts";
+import type { RunEvent } from "./server.ts";
 
-const SANDBOX_NAME = "ned-sandbox";
-const IMAGE = "ghcr.io/ronykax/ned/sandbox";
 const WORKING_DIRECTORY = "/workspace";
+
+const authorization = `Bearer ${env.SANDBOX_TOKEN}`;
 
 const notImplemented = () => Promise.reject(new Error("Not implemented"));
 
-const resolvePath = (path: string) => posix.resolve(WORKING_DIRECTORY, path);
+const fileUrl = (path: string) => {
+  const url = new URL("/files", env.SANDBOX_URL);
 
-const hostWorkspace = env.SANDBOX_WORKSPACE;
+  url.searchParams.set("path", path);
 
-const workspaceStats = await stat(hostWorkspace).catch(() => null);
+  return url;
+};
 
-if (!workspaceStats?.isDirectory()) {
-  throw new Error(`SANDBOX_WORKSPACE is not a folder: ${hostWorkspace}`);
-}
+const readBinaryFile = async ({
+  path,
+  abortSignal,
+}: {
+  path: string;
+  abortSignal?: AbortSignal;
+}) => {
+  const response = await fetch(fileUrl(path), {
+    headers: { authorization },
+    signal: abortSignal,
+  });
 
-const vm = await Sandbox.builder(SANDBOX_NAME)
-  .image(IMAGE)
-  .volume(WORKING_DIRECTORY, (mount) => mount.bind(hostWorkspace))
-  .workdir(WORKING_DIRECTORY)
-  .connectOrCreate();
+  if (response.status === 404) {
+    return null;
+  }
 
-export const sandboxSession: SandboxSession = {
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+
+  return response.bytes();
+};
+
+export const sandboxSession: Experimental_SandboxSession = {
   description: `Debian Linux sandbox. The working directory is ${WORKING_DIRECTORY}.`,
 
-  run: async ({ command, workingDirectory = ".", env: commandEnv = {} }) => {
-    const output = await vm.execWith("bash", (options) =>
-      options
-        .args(["-c", command])
-        .cwd(resolvePath(workingDirectory))
-        .envs(commandEnv)
-    );
+  run: async ({ command, workingDirectory, env: commandEnv, abortSignal }) => {
+    const response = await fetch(new URL("/run", env.SANDBOX_URL), {
+      method: "POST",
+      headers: { authorization, "content-type": "application/json" },
+      body: JSON.stringify({ command, workingDirectory, env: commandEnv }),
+      signal: abortSignal,
+    });
 
-    return {
-      exitCode: output.code,
-      stdout: output.stdout(),
-      stderr: output.stderr(),
-    };
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    const lines = (await response.text()).split("\n").filter(Boolean);
+    let stdout = "";
+    let stderr = "";
+    let exitCode: number | undefined;
+
+    for (const line of lines) {
+      const event: RunEvent = JSON.parse(line);
+
+      if ("stdout" in event) {
+        stdout += event.stdout;
+      } else if ("stderr" in event) {
+        stderr += event.stderr;
+      } else {
+        ({ exitCode } = event);
+      }
+    }
+
+    if (exitCode === undefined) {
+      throw new Error("The sandbox closed the stream before the command ended");
+    }
+
+    return { exitCode, stdout, stderr };
   },
 
-  readTextFile: async ({ path, startLine = 1, endLine }) => {
-    const fullPath = resolvePath(path);
+  readTextFile: async ({ path, startLine = 1, endLine, abortSignal }) => {
+    const bytes = await readBinaryFile({ path, abortSignal });
 
-    if (!(await vm.fs().exists(fullPath))) {
+    if (!bytes) {
       return null;
     }
 
-    const text = await vm.fs().readToString(fullPath);
-    return text
+    return new TextDecoder()
+      .decode(bytes)
       .split("\n")
       .slice(startLine - 1, endLine)
       .join("\n");
   },
 
-  readBinaryFile: async ({ path }) => {
-    const fullPath = resolvePath(path);
+  readBinaryFile,
 
-    if (!(await vm.fs().exists(fullPath))) {
-      return null;
+  writeTextFile: async ({ path, content, abortSignal }) => {
+    const response = await fetch(fileUrl(path), {
+      method: "PUT",
+      headers: { authorization },
+      body: content,
+      signal: abortSignal,
+    });
+
+    if (!response.ok) {
+      throw new Error(await response.text());
     }
-
-    return vm.fs().read(fullPath);
-  },
-
-  writeTextFile: async ({ path, content }) => {
-    const fullPath = resolvePath(path);
-    await vm.exec("mkdir", ["-p", posix.dirname(fullPath)]);
-    await vm.fs().write(fullPath, content);
   },
 
   readFile: notImplemented,

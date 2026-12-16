@@ -4,11 +4,9 @@ This is my idea of a personal agent done right. Ned compacts context cleanly, ke
 
 ## Todo
 
-- Executor MCP
 - MCP Events
-- MCP OAuth client
-- Wrap the sandbox around an Elysia server
 - `get_transcript` tool
 - Workflow SDK
 - Tool approvals
 - Give it UTC time in context
+- stdio MCP
