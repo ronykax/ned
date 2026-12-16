@@ -4,7 +4,7 @@ import type { ChannelTarget } from "@ned/channels";
 import { db } from "@ned/db";
 import { jobs } from "@ned/db/schema";
 import * as discord from "@ned/discord/channel";
-import * as telegram from "@ned/telegram/channel";
+import * as imessage from "@ned/imessage/channel";
 import { eq, lte } from "drizzle-orm";
 
 const pollMs = 30_000;
@@ -13,8 +13,8 @@ const createChannelSender = (target: ChannelTarget): ChannelSender => {
   switch (target.name) {
     case "discord":
       return discord.createSender(target);
-    case "telegram":
-      return telegram.createSender(target);
+    case "imessage":
+      return imessage.createSender(target);
     default:
       throw new Error("Unknown channel.");
   }

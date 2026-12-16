@@ -3,7 +3,8 @@ import { z } from "zod";
 
 export const env = createEnv({
   server: {
-    TELEGRAM_BOT_TOKEN: z.string(),
+    PHOTON_API_KEY: z.string(),
+    PHOTON_PROJECT_ID: z.string(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

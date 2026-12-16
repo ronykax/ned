@@ -1,6 +1,7 @@
 workspace/
 .brain/
 node_modules/
+.wrangler/
 dist/
 out/
 *.tsbuildinfo

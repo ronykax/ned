@@ -7,7 +7,7 @@
     "@ned/channels": "workspace:*",
     "@ned/db": "workspace:*",
     "@ned/discord": "workspace:*",
-    "@ned/telegram": "workspace:*",
+    "@ned/imessage": "workspace:*",
     "drizzle-orm": "catalog:"
   }
 }

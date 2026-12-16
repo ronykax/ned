@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ned-imessage",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "queues": {
+    "producers": [{ "binding": "MESSAGES", "queue": "ned-imessage" }],
+    "consumers": [
+      { "queue": "ned-imessage", "max_batch_size": 1, "max_retries": 0 }
+    ]
+  }
+}

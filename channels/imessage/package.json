@@ -1,5 +1,5 @@
 {
-  "name": "@ned/telegram",
+  "name": "@ned/imessage",
   "private": true,
   "type": "module",
   "exports": {
@@ -8,8 +8,12 @@
   "dependencies": {
     "@ned/agent": "workspace:*",
     "@ned/channels": "workspace:*",
+    "@photon-ai/api": "^0.14.0",
     "@t3-oss/env-core": "catalog:",
-    "grammy": "^1.48.0",
+    "ai": "catalog:",
     "zod": "catalog:"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
   }
 }

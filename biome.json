@@ -2,6 +2,10 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "extends": ["ultracite/biome/core"],
   "files": {
-    "includes": ["!.claude/skills", "!core/db/migrations"]
+    "includes": [
+      "!.claude/skills",
+      "!core/db/migrations",
+      "!**/worker-configuration.d.ts"
+    ]
   }
 }
