@@ -18,13 +18,24 @@ import { bash } from "./tools/bash.ts";
 import { createJob } from "./tools/create-job.ts";
 import { deleteJob } from "./tools/delete-job.ts";
 import { edit } from "./tools/edit.ts";
-import { getTime } from "./tools/get-time.ts";
 import { listJobs } from "./tools/list-jobs.ts";
 import { read } from "./tools/read.ts";
 import { sendFile } from "./tools/send-file.ts";
 import { write } from "./tools/write.ts";
 
 const MEMORY_INDEX_PATH = "/workspace/memory/INDEX.md";
+
+const timeFormat = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "UTC",
+  timeZoneName: "short",
+});
 
 const steerings = new Map<string, Experimental_Steering>();
 
@@ -43,7 +54,6 @@ const agent = new ToolLoopAgent({
     create_job: createJob,
     delete_job: deleteJob,
     list_jobs: listJobs,
-    get_time: getTime,
   },
   providerOptions: { gateway: { caching: "auto" } },
   prepareCall: async ({ options, ...settings }) => {
@@ -92,11 +102,18 @@ export const runAgent = async ({
   transform,
 }: {
   chatId: string;
-  content: UserContent;
+  content: Exclude<UserContent, string>;
   channelInstructions?: string;
   transform?: AgentTransform;
 }) => {
-  const userMessage: UserModelMessage = { role: "user", content };
+  const userMessage: UserModelMessage = {
+    role: "user",
+    content: [
+      { type: "text", text: `<time>${timeFormat.format(new Date())}</time>` },
+      ...content,
+    ],
+  };
+
   const outcome = await steerings.get(chatId)?.steer(userMessage);
 
   if (outcome?.type === "delivered") {

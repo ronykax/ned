@@ -54,7 +54,6 @@
         "@ned/db": "workspace:*",
         "@ned/mcp": "workspace:*",
         "@ned/sandbox": "workspace:*",
-        "@t3-oss/env-core": "catalog:",
         "ai": "catalog:",
         "drizzle-orm": "catalog:",
         "isbinaryfile": "^6.0.0",
