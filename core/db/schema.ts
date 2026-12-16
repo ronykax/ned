@@ -1,4 +1,8 @@
-import type { OAuthClientInformation, OAuthTokens } from "@ai-sdk/mcp";
+import type {
+  Experimental_MCPEventSubscription,
+  OAuthClientInformation,
+  OAuthTokens,
+} from "@ai-sdk/mcp";
 import type { ChannelTarget } from "@ned/channels";
 import type { ModelMessage } from "ai";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
@@ -33,4 +37,17 @@ export const mcpServers = sqliteTable("mcp_servers", {
   tokens: text({ mode: "json" }).$type<OAuthTokens>(),
   codeVerifier: text("code_verifier"),
   oauthState: text("oauth_state"),
+});
+
+export const mcpEventSubscriptions = sqliteTable("mcp_event_subscriptions", {
+  key: text().primaryKey(),
+  id: text().unique(),
+  serverName: text("server_name")
+    .notNull()
+    .references(() => mcpServers.name, { onDelete: "cascade" }),
+  prompt: text().notNull(),
+  channel: text({ mode: "json" }).$type<ChannelTarget>().notNull(),
+  subscription: text({ mode: "json" })
+    .$type<Experimental_MCPEventSubscription>()
+    .notNull(),
 });

@@ -26,6 +26,7 @@
     "db:studio": "bun run --cwd core/db --env-file=../../.env drizzle-kit studio",
     "lint": "ultracite check",
     "lint:fix": "ultracite fix",
+    "mcp": "bun run --cwd core/mcp --env-file=../../.env server.ts",
     "sandbox": "bun run --cwd core/sandbox --env-file=../../.env server.ts",
     "scheduler": "bun run --cwd core/scheduler --env-file=../../.env .",
     "typecheck": "bun check"

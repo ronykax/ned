@@ -6,7 +6,7 @@ import type { McpServer } from "./client.ts";
 import { createClient } from "./client.ts";
 import { createOAuthProvider } from "./oauth-provider.ts";
 
-export { finishMcpSignIn } from "./sign-in.ts";
+export { subscribeToMcpEvent } from "./events.ts";
 
 const clients = new Map<string, MCPClient>();
 
@@ -50,7 +50,7 @@ export const addMcpServer = async (server: McpServer) => {
   });
 
   try {
-    clients.set(server.name, await createClient(server, authProvider));
+    clients.set(server.name, await createClient(server, { authProvider }));
   } catch (error) {
     if (!(error instanceof UnauthorizedError)) {
       throw error;

@@ -2,7 +2,7 @@ import type { OAuthClientProvider } from "@ai-sdk/mcp";
 import { db } from "@ned/db";
 import { mcpServers } from "@ned/db/schema";
 import { eq } from "drizzle-orm";
-import { env } from "./env.ts";
+import { callbackUrl } from "./env.ts";
 
 export const createOAuthProvider = (
   serverName: string,
@@ -16,10 +16,10 @@ export const createOAuthProvider = (
   };
 
   return {
-    redirectUrl: env.MCP_OAUTH_REDIRECT_URL,
+    redirectUrl: callbackUrl,
     clientMetadata: {
       client_name: "Ned",
-      redirect_uris: [env.MCP_OAUTH_REDIRECT_URL],
+      redirect_uris: [callbackUrl],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: "none",

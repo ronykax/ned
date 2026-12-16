@@ -9,6 +9,7 @@ Ned and everything he needs can each be hosted in a different place.
 - **Database:** Turso SQLite database (`bun db:studio`)
 - **Sandbox:** Optional, gives Ned a Debian sandbox (`bun sandbox`)
 - **Scheduler:** Optional, runs one-off and recurring jobs (`bun scheduler`)
+- **MCP:** Optional, receives MCP events and OAuth sign-ins (`bun mcp`)
 - **iMessage:** My daily driver channel, kept simple (`bun channel:imessage`)
 - **Discord:** A channel that supports every feature (`bun channel:discord`)
 - **TUI:** The first channel, a little rough but it works (`bun channel:tui`)

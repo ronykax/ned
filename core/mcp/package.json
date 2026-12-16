@@ -7,10 +7,12 @@
   },
   "dependencies": {
     "@ai-sdk/mcp": "catalog:",
+    "@ned/channels": "workspace:*",
     "@ned/db": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",
     "drizzle-orm": "catalog:",
+    "elysia": "^1.4.32",
     "guarded-fetch": "^0.3.0",
     "zod": "catalog:"
   }
