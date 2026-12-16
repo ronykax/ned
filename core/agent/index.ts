@@ -1,7 +1,7 @@
 import { db } from "@ned/db";
 import { messages } from "@ned/db/schema";
 import { mcpTools } from "@ned/mcp";
-import { sandboxSession } from "@ned/sandbox";
+import { isSandboxRunning, sandboxSession } from "@ned/sandbox";
 import type {
   Experimental_Steering,
   ModelMessage,
@@ -23,7 +23,6 @@ import { listJobs } from "./tools/list-jobs.ts";
 import { read } from "./tools/read.ts";
 import { sendFile } from "./tools/send-file.ts";
 import { write } from "./tools/write.ts";
-import { requireSandbox } from "./utils.ts";
 
 const MEMORY_INDEX_PATH = "/workspace/memory/INDEX.md";
 
@@ -48,8 +47,9 @@ const agent = new ToolLoopAgent({
   },
   providerOptions: { gateway: { caching: "auto" } },
   prepareCall: async ({ options, ...settings }) => {
-    const sandbox = requireSandbox(settings.experimental_sandbox);
-    const indexFile = await sandbox.readTextFile({ path: MEMORY_INDEX_PATH });
+    const indexFile = await settings.experimental_sandbox?.readTextFile({
+      path: MEMORY_INDEX_PATH,
+    });
 
     const sections = [instructions, options.channelInstructions, indexFile]
       .map((section) => section?.trim())
@@ -114,7 +114,9 @@ export const runAgent = async ({
       history: await loadMessages(chatId),
     }),
     options: { channelInstructions },
-    experimental_sandbox: sandboxSession,
+    experimental_sandbox: (await isSandboxRunning())
+      ? sandboxSession
+      : undefined,
     experimental_steering: steering,
     experimental_transform: transform,
     onStepEnd: async (step) => {

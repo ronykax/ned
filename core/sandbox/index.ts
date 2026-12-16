@@ -3,6 +3,7 @@ import { env } from "./env.ts";
 import type { RunEvent } from "./server.ts";
 
 const WORKING_DIRECTORY = "/workspace";
+const HEALTH_CHECK_TIMEOUT_MS = 2000;
 
 const authorization = `Bearer ${env.SANDBOX_TOKEN}`;
 
@@ -38,6 +39,15 @@ const readBinaryFile = async ({
 
   return response.bytes();
 };
+
+export const isSandboxRunning = () =>
+  fetch(new URL("/health", env.SANDBOX_URL), {
+    headers: { authorization },
+    signal: AbortSignal.timeout(HEALTH_CHECK_TIMEOUT_MS),
+  }).then(
+    (response) => response.ok,
+    () => false
+  );
 
 export const sandboxSession: Experimental_SandboxSession = {
   description: `Debian Linux sandbox. The working directory is ${WORKING_DIRECTORY}.`,

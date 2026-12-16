@@ -112,6 +112,7 @@ new Elysia()
       return status(401);
     }
   })
+  .get("/health", ({ status }) => status(204))
   .post(
     "/run",
     ({ body }) => {
