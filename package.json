@@ -9,7 +9,6 @@
       "core/*"
     ],
     "catalog": {
-      "@ai-sdk/mcp": "^2.0.116",
       "@ai-sdk/provider-utils": "5.0.91",
       "@t3-oss/env-core": "^0.13.11",
       "ai": "^7.1.4",
@@ -28,7 +27,6 @@
     "deploy:imessage": "bun run --cwd channels/imessage wrangler deploy --secrets-file=../../.env",
     "lint": "ultracite check",
     "lint:fix": "ultracite fix",
-    "mcp": "bun run --cwd core/mcp --env-file=../../.env server.ts",
     "sandbox": "bun run --cwd core/sandbox --env-file=../../.env server.ts",
     "scheduler": "bun run --cwd core/scheduler --env-file=../../.env .",
     "typecheck": "bun check"

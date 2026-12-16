@@ -9,7 +9,6 @@
     "@ai-sdk/provider-utils": "catalog:",
     "@ned/channels": "workspace:*",
     "@ned/db": "workspace:*",
-    "@ned/mcp": "workspace:*",
     "@ned/sandbox": "workspace:*",
     "ai": "catalog:",
     "drizzle-orm": "catalog:",

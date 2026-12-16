@@ -7,7 +7,6 @@
     "./schema": "./schema.ts"
   },
   "dependencies": {
-    "@ai-sdk/mcp": "catalog:",
     "@libsql/client": "^0.18.0",
     "@ned/channels": "workspace:*",
     "@t3-oss/env-core": "catalog:",
