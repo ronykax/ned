@@ -2,6 +2,7 @@ workspace/
 .brain/
 node_modules/
 .wrangler/
+.cloudflare/
 dist/
 out/
 *.tsbuildinfo
