@@ -1,11 +1,11 @@
 import type { ChannelSender } from "@ned/agent";
 import { runAgent } from "@ned/agent";
 import type { ChannelTarget } from "@ned/channels";
-import { db } from "@ned/db";
-import { jobs } from "@ned/db/schema";
 import * as discord from "@ned/discord/channel";
 import * as imessage from "@ned/imessage/channel";
-import { eq, lte } from "drizzle-orm";
+import type { Job } from "@ned/storage/jobs";
+import { listJobs, removeJob, saveJob } from "@ned/storage/jobs";
+import { loadLastChannel } from "@ned/storage/last-channel";
 
 const pollMs = 30_000;
 
@@ -20,19 +20,24 @@ const createChannelSender = (target: ChannelTarget): ChannelSender => {
   }
 };
 
-const runJob = async (job: typeof jobs.$inferSelect) => {
-  if (job.everyMs) {
-    const runAt = new Date(job.runAt.getTime() + job.everyMs);
-    await db.update(jobs).set({ runAt }).where(eq(jobs.id, job.id));
-  } else {
-    await db.delete(jobs).where(eq(jobs.id, job.id));
+const runJob = async (key: string, job: Job) => {
+  const channel = await loadLastChannel();
+
+  if (!channel) {
+    throw new Error(`No channel to send job ${key} to yet.`);
   }
 
-  const { instructions, transform, send } = createChannelSender(job.channel);
+  if (job.everyMs) {
+    const runAt = new Date(job.runAt.getTime() + job.everyMs);
+    await saveJob(key, { ...job, runAt });
+  } else {
+    await removeJob(key);
+  }
+
+  const { instructions, transform, send } = createChannelSender(channel);
   const result = await runAgent({
-    chatId: job.channel.name,
+    chatId: channel.name,
     content: [{ type: "text", text: `<job>\n${job.prompt}\n</job>` }],
-    channel: job.channel,
     channelInstructions: instructions,
     transform,
   });
@@ -43,12 +48,10 @@ const runJob = async (job: typeof jobs.$inferSelect) => {
 };
 
 setInterval(async () => {
-  const dueJobs = await db
-    .select()
-    .from(jobs)
-    .where(lte(jobs.runAt, new Date()));
+  const now = new Date();
+  const dueJobs = (await listJobs()).filter(({ job }) => job.runAt <= now);
 
-  for (const job of dueJobs) {
-    runJob(job).catch(console.error);
+  for (const { key, job } of dueJobs) {
+    runJob(key, job).catch(console.error);
   }
 }, pollMs);

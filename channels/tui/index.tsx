@@ -1,5 +1,5 @@
 import { cursorTo } from "node:readline";
-import { loadMessages } from "@ned/agent";
+import { loadChat } from "@ned/storage/chats";
 import { render } from "ink";
 import { App, chatId } from "./app.tsx";
 
@@ -8,7 +8,7 @@ const scrollScreenIntoHistory = () => {
   cursorTo(process.stdout, 0, 0);
 };
 
-const history = await loadMessages(chatId);
+const history = await loadChat(chatId);
 
 scrollScreenIntoHistory();
 await render(<App history={history} />).waitUntilExit();

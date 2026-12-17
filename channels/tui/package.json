@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@ned/agent": "workspace:*",
+    "@ned/storage": "workspace:*",
     "ai": "catalog:",
     "ink": "^8.0.0",
     "ink-spinner": "^5.0.0",

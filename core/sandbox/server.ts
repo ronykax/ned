@@ -5,6 +5,9 @@ import { PassThrough } from "node:stream";
 import { createEnv } from "@t3-oss/env-core";
 import Docker from "dockerode";
 import { Elysia, t } from "elysia";
+import { createStorage } from "unstorage";
+import fsLiteDriver from "unstorage/drivers/fs-lite";
+import { createStorageHandler } from "unstorage/server";
 import { z } from "zod";
 
 export type RunEvent =
@@ -33,6 +36,10 @@ const workspaceStats = await stat(hostWorkspace).catch(() => null);
 if (!workspaceStats?.isDirectory()) {
   throw new Error(`SANDBOX_WORKSPACE is not a folder: ${hostWorkspace}`);
 }
+
+const workspaceStorage = createStorage({
+  driver: fsLiteDriver({ base: hostWorkspace }),
+});
 
 const docker = new Docker();
 const container = docker.getContainer(CONTAINER_NAME);
@@ -113,6 +120,7 @@ new Elysia()
     }
   })
   .get("/health", ({ status }) => status(204))
+  .mount("/storage", createStorageHandler(workspaceStorage))
   .post(
     "/run",
     ({ body }) => {

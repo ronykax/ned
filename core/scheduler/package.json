@@ -5,9 +5,8 @@
   "dependencies": {
     "@ned/agent": "workspace:*",
     "@ned/channels": "workspace:*",
-    "@ned/db": "workspace:*",
     "@ned/discord": "workspace:*",
     "@ned/imessage": "workspace:*",
-    "drizzle-orm": "catalog:"
+    "@ned/storage": "workspace:*"
   }
 }

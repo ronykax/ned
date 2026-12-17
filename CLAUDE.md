@@ -16,12 +16,13 @@ Rony's personal agent.
 - Validate variables that only an entry point uses in that entry point, and add the package schema with `extends`.
 - Add each new variable to `.env.example`.
 
-### Drizzle
+### Storage
 
-- Never edit files in `core/db/migrations/` by hand. This includes the SQL migrations, the `meta/` snapshots, and `_journal.json`. Hand edits break the next `bun run db:generate`.
-- To change the database, edit the TypeScript schema, then run `bun run db:generate` and `bun run db:migrate`.
-- If a migration is wrong, fix the schema and generate the migration again. Do NOT patch the SQL.
-- For SQL that the schema cannot express, such as `CREATE EXTENSION`, run `bun run db:generate -- --custom --name=<name>`. Write SQL only in the new file that this command creates. Do not change that file after you apply it.
+Chats and jobs are JSON files in the sandbox workspace: `chats/<id>.json` and `jobs/<id>.json`. The sandbox server serves the workspace with unstorage, and `@ned/storage` reads and writes it over HTTP. Each file is checked with its Zod schema when it is read.
+
+- To change the layout of a stored file, update its Zod schema, then run `bun run storage:create-migration` and write the `up` function that rewrites the existing files. Apply it with `bun run storage:apply-migration`.
+- Write migrations against the raw stored data. Do not import the current schemas into a migration, because they change after the migration is written.
+- Do not change a migration after you apply it. `migrations.json` in the workspace records the migrations that ran.
 
 ## Ultracite
 

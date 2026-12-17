@@ -6,8 +6,7 @@ This is my idea of a personal agent done right. Ned compacts context cleanly, ke
 
 Ned and everything he needs can each be hosted in a different place.
 
-- **Database:** Turso SQLite database (`bun db:studio`)
-- **Sandbox:** Optional, gives Ned a Debian sandbox (`bun sandbox`)
+- **Sandbox:** Gives Ned a Debian sandbox and stores his chats and jobs (`bun sandbox`)
 - **Scheduler:** Optional, runs one-off and recurring jobs (`bun scheduler`)
 - **iMessage:** My daily driver channel, kept simple (`bun channel:imessage`)
 - **Discord:** A channel that supports every feature (`bun channel:discord`)

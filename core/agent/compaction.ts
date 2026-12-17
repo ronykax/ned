@@ -1,8 +1,6 @@
-import { db } from "@ned/db";
-import { messages } from "@ned/db/schema";
+import { saveChat } from "@ned/storage/chats";
 import type { ModelMessage } from "ai";
 import { createSummaryMessage, generateText, splitMessages } from "ai";
-import { eq } from "drizzle-orm";
 import prompt from "./compaction.md" with { type: "text" };
 
 const MAX_TOKENS = 150_000;
@@ -39,12 +37,7 @@ export const compact = async ({
 
   const compacted = [createSummaryMessage(text), ...recent];
 
-  await db.transaction(async (tx) => {
-    await tx.delete(messages).where(eq(messages.chatId, chatId));
-    await tx
-      .insert(messages)
-      .values(compacted.map((message) => ({ chatId, message })));
-  });
+  await saveChat(chatId, compacted);
 
   return compacted;
 };
