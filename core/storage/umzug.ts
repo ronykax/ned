@@ -1,5 +1,6 @@
 import { Umzug } from "umzug";
 import { storage } from "./index.ts";
+import { migrations } from "./migrations.ts";
 
 const MIGRATION_LOG_KEY = "migrations.json";
 
@@ -7,7 +8,7 @@ const executed = async () =>
   (await storage.getItem<string[]>(MIGRATION_LOG_KEY)) ?? [];
 
 export const umzug = new Umzug({
-  migrations: { glob: "migrations/*.ts" },
+  migrations,
   context: storage,
   storage: {
     executed,
@@ -20,5 +21,4 @@ export const umzug = new Umzug({
       ),
   },
   logger: console,
-  create: { folder: "migrations" },
 });

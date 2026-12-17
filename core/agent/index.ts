@@ -1,7 +1,6 @@
 import type { ChannelTarget } from "@ned/channels";
-import { isSandboxRunning, sandboxSession } from "@ned/sandbox";
-import { appendToChat, loadChat } from "@ned/storage/chats";
-import { saveLastChannel } from "@ned/storage/last-channel";
+import { sandboxSession } from "@ned/sandbox";
+import { appendToChat, loadChat, saveChatChannel } from "@ned/storage/chats";
 import type {
   Experimental_Steering,
   StreamTextTransform,
@@ -38,6 +37,7 @@ const agent = new ToolLoopAgent({
   model: "meta/muse-ember-1.1",
   reasoning: "high",
   callOptionsSchema: z.object({
+    chatId: z.string(),
     channelInstructions: z.string().optional(),
   }),
   tools: {
@@ -49,11 +49,16 @@ const agent = new ToolLoopAgent({
   },
   providerOptions: { gateway: { caching: "auto" } },
   prepareCall: async ({ options, ...settings }) => {
-    const indexFile = await settings.experimental_sandbox?.readTextFile({
+    const indexFile = await sandboxSession.readTextFile({
       path: MEMORY_INDEX_PATH,
     });
 
-    const sections = [instructions, options.channelInstructions, indexFile]
+    const sections = [
+      instructions,
+      `# Chat\n\nThis chat's folder is \`chats/${options.chatId}\`.`,
+      options.channelInstructions,
+      indexFile,
+    ]
       .map((section) => section?.trim())
       .filter((section): section is string => Boolean(section));
 
@@ -83,7 +88,7 @@ export const runAgent = async ({
   transform?: AgentTransform;
 }) => {
   if (channel) {
-    await saveLastChannel(channel);
+    await saveChatChannel(chatId, channel);
   }
 
   const userMessage: UserModelMessage = {
@@ -110,10 +115,8 @@ export const runAgent = async ({
       chatId,
       history: await loadChat(chatId),
     }),
-    options: { channelInstructions },
-    experimental_sandbox: (await isSandboxRunning())
-      ? sandboxSession
-      : undefined,
+    options: { chatId, channelInstructions },
+    experimental_sandbox: sandboxSession,
     experimental_steering: steering,
     experimental_transform: transform,
     onStepEnd: async (step) => {

@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { storage } from "../index.ts";
 
+const jobKey = /^chats:(?<chatId>[^:]+):[^:]+\.job\.json$/u;
+
 export const jobSchema = z.strictObject({
   prompt: z.string(),
   everyMs: z.int().positive().optional(),
@@ -10,21 +12,26 @@ export const jobSchema = z.strictObject({
 export type Job = z.infer<typeof jobSchema>;
 
 export const listJobs = async () => {
-  const keys = await storage.getKeys("jobs");
+  const jobFiles = (await storage.getKeys("chats")).flatMap((key) => {
+    const chatId = jobKey.exec(key)?.groups?.chatId;
+    return chatId ? [{ key, chatId }] : [];
+  });
+
   const files = await Promise.all(
-    keys.map(async (key) => ({
+    jobFiles.map(async ({ key, chatId }) => ({
       key,
+      chatId,
       result: jobSchema.safeParse(await storage.getItem(key)),
     }))
   );
 
-  return files.flatMap(({ key, result }) => {
+  return files.flatMap(({ key, chatId, result }) => {
     if (!result.success) {
       console.error(`Skipping invalid job ${key}:`, result.error.issues);
       return [];
     }
 
-    return [{ key, job: result.data }];
+    return [{ key, chatId, job: result.data }];
   });
 };
 

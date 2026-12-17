@@ -5,8 +5,7 @@
   "exports": {
     ".": "./index.ts",
     "./chats": "./records/chats.ts",
-    "./jobs": "./records/jobs.ts",
-    "./last-channel": "./records/last-channel.ts"
+    "./jobs": "./records/jobs.ts"
   },
   "dependencies": {
     "@ned/channels": "workspace:*",

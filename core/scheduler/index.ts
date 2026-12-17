@@ -3,9 +3,9 @@ import { runAgent } from "@ned/agent";
 import type { ChannelTarget } from "@ned/channels";
 import * as discord from "@ned/discord/channel";
 import * as imessage from "@ned/imessage/channel";
+import { loadChatChannel } from "@ned/storage/chats";
 import type { Job } from "@ned/storage/jobs";
 import { listJobs, removeJob, saveJob } from "@ned/storage/jobs";
-import { loadLastChannel } from "@ned/storage/last-channel";
 
 const pollMs = 30_000;
 
@@ -20,13 +20,15 @@ const createChannelSender = (target: ChannelTarget): ChannelSender => {
   }
 };
 
-const runJob = async (key: string, job: Job) => {
-  const channel = await loadLastChannel();
-
-  if (!channel) {
-    throw new Error(`No channel to send job ${key} to yet.`);
-  }
-
+const runJob = async ({
+  key,
+  chatId,
+  job,
+}: {
+  key: string;
+  chatId: string;
+  job: Job;
+}) => {
   if (job.everyMs) {
     const runAt = new Date(job.runAt.getTime() + job.everyMs);
     await saveJob(key, { ...job, runAt });
@@ -34,24 +36,27 @@ const runJob = async (key: string, job: Job) => {
     await removeJob(key);
   }
 
-  const { instructions, transform, send } = createChannelSender(channel);
+  const channel = await loadChatChannel(chatId);
+  const sender = channel && createChannelSender(channel);
   const result = await runAgent({
-    chatId: channel.name,
+    chatId,
     content: [{ type: "text", text: `<job>\n${job.prompt}\n</job>` }],
-    channelInstructions: instructions,
-    transform,
+    channelInstructions: sender?.instructions,
+    transform: sender?.transform,
   });
 
-  if (result) {
-    await send(result);
+  if (!result) {
+    return;
   }
+
+  await (sender ? sender.send(result) : result.consumeStream());
 };
 
 setInterval(async () => {
   const now = new Date();
   const dueJobs = (await listJobs()).filter(({ job }) => job.runAt <= now);
 
-  for (const { key, job } of dueJobs) {
-    runJob(key, job).catch(console.error);
+  for (const dueJob of dueJobs) {
+    runJob(dueJob).catch(console.error);
   }
 }, pollMs);

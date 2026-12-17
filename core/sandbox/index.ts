@@ -3,21 +3,11 @@ import type { Experimental_SandboxSession } from "ai";
 import { env } from "./env.ts";
 import type { App } from "./server.ts";
 
-const HEALTH_CHECK_TIMEOUT_MS = 2000;
-
 const api = treaty<App>(env.SANDBOX_URL, {
   headers: { authorization: `Bearer ${env.SANDBOX_TOKEN}` },
 });
 
 const notImplemented = () => Promise.reject(new Error("Not implemented"));
-
-export const isSandboxRunning = async () => {
-  const { error } = await api.health.get({
-    fetch: { signal: AbortSignal.timeout(HEALTH_CHECK_TIMEOUT_MS) },
-  });
-
-  return !error;
-};
 
 export const sandboxSession: Experimental_SandboxSession = {
   description:

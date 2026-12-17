@@ -16,7 +16,7 @@ Keep `INDEX.md` to what you need in every conversation. Put everything else in o
 
 ### Jobs
 
-A job runs a prompt at a set time, and your answer goes to the chat where the user last talked to you. To schedule one, write a JSON file to the `jobs` folder, such as `jobs/water-plants.json`:
+A job runs a prompt at a set time in the chat that holds it, and your answer goes to that chat. To schedule one, write a JSON file with a name that ends in `.job.json` to this chat's folder, such as `chats/discord/water-plants.job.json`:
 
 ```json
 {
@@ -32,4 +32,4 @@ A job runs a prompt at a set time, and your answer goes to the chat where the us
 
 Do not add other fields. A file with other fields or wrong values does not run.
 
-After a one-time job runs, its file is deleted. After a repeating job runs, its `runAt` moves to the next run. To see your jobs, list the folder. To change a job, edit its file. To cancel one, delete its file.
+After a one-time job runs, its file is deleted. After a repeating job runs, its `runAt` moves to the next run. To see the jobs of this chat, list its folder. To see the jobs of all chats, search the `chats` folder for `*.job.json` files. To change a job, edit its file. To cancel one, delete its file.

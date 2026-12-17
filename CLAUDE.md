@@ -18,9 +18,9 @@ Rony's personal agent.
 
 ### Storage
 
-Chats and jobs are JSON files in the sandbox workspace: `chats/<id>.json` and `jobs/<id>.json`. The sandbox server serves the workspace with unstorage, and `@ned/storage` reads and writes it over HTTP. Each file is checked with its Zod schema when it is read.
+Chats and jobs are JSON files in the sandbox workspace. Each chat has a folder, `chats/<chat-id>/`, that holds its history in `messages.json`, the place to send its replies in `channel.json`, and its jobs as `<name>.job.json`. The sandbox server serves the workspace with unstorage, and `@ned/storage` reads and writes it over HTTP. Each file is checked with its Zod schema when it is read.
 
-- To change the layout of a stored file, update its Zod schema, then run `bun run storage:create-migration` and write the `up` function that rewrites the existing files. Apply it with `bun run storage:apply-migration`.
+- To change the layout of a stored file, update its Zod schema, then add a migration to the end of the list in `core/storage/migrations.ts`: a unique `name` and an `up` function that rewrites the existing files. Apply it with `bun run storage:apply-migration`.
 - Write migrations against the raw stored data. Do not import the current schemas into a migration, because they change after the migration is written.
 - Do not change a migration after you apply it. `migrations.json` in the workspace records the migrations that ran.
 

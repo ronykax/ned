@@ -1,3 +1,4 @@
+import { parseEnv } from "node:util";
 import { createEnv } from "@t3-oss/env-core";
 import { $, file, write } from "bun";
 import { Elysia, t } from "elysia";
@@ -16,6 +17,16 @@ const env = createEnv({
   emptyStringAsUndefined: true,
 });
 
+const secretNames = new Set(
+  Object.keys(
+    parseEnv(await file(new URL("../../.env", import.meta.url)).text())
+  )
+);
+
+const commandEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([name]) => !secretNames.has(name))
+);
+
 process.chdir(env.SANDBOX_WORKSPACE);
 
 const workspaceStorage = createStorage({
@@ -30,14 +41,13 @@ const app = new Elysia({ serve: { idleTimeout: 0 } })
       return status(401);
     }
   })
-  .get("/health", ({ status }) => status(204))
   .mount("/storage", createStorageHandler(workspaceStorage))
   .post(
     "/run",
     async ({ body }) => {
       const { exitCode, stdout, stderr } = await $`bash -c ${body.command}`
         .cwd(body.workingDirectory ?? ".")
-        .env({ ...process.env, ...body.env })
+        .env({ ...commandEnv, ...body.env })
         .nothrow()
         .quiet();
 
