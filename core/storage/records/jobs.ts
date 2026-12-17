@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { storage } from "../index.ts";
+import { storage, writeJson } from "../index.ts";
 
 const jobKey = /^chats:(?<chatId>[^:]+):[^:]+\.job\.json$/u;
 
@@ -35,6 +35,6 @@ export const listJobs = async () => {
   });
 };
 
-export const saveJob = (key: string, job: Job) => storage.setItem(key, job);
+export const saveJob = (key: string, job: Job) => writeJson(key, job);
 
 export const removeJob = (key: string) => storage.removeItem(key);

@@ -18,11 +18,12 @@ Rony's personal agent.
 
 ### Storage
 
-Chats and jobs are JSON files in the sandbox workspace. Each chat has a folder, `chats/<chat-id>/`, that holds its history in `messages.json`, the place to send its replies in `channel.json`, and its jobs as `<name>.job.json`. The sandbox server serves the workspace with unstorage, and `@ned/storage` reads and writes it over HTTP. Each file is checked with its Zod schema when it is read.
+Chats and jobs are files in the sandbox workspace. Each chat has a folder, `chats/<chat-id>/`, that holds its history in `messages.jsonl` with one message on each line, the place to send its replies in `channel.json`, and its jobs as `<name>.job.json`. The sandbox server serves the workspace with unstorage, and `@ned/storage` reads and writes it over HTTP. Each file is checked with its Zod schema when it is read. Write JSON files with `writeJson` from `@ned/storage`, which indents them; `storage.setItem` writes objects on one line.
 
-- To change the layout of a stored file, update its Zod schema, then add a migration to the end of the list in `core/storage/migrations.ts`: a unique `name` and an `up` function that rewrites the existing files. Apply it with `bun run storage:apply-migration`.
+- To change the layout of a stored file, update its Zod schema, then add a migration to the end of the list in `core/storage/migrations.ts`: a `name` and an `up` function that rewrites the existing files. Apply it with `bun run storage:migrate`.
+- `storage:migrate` runs every migration in the list, in order, each time. Nothing records which ones ran, so a migration must change only files that are still in the old layout and leave all other files as they are.
 - Write migrations against the raw stored data. Do not import the current schemas into a migration, because they change after the migration is written.
-- Do not change a migration after you apply it. `migrations.json` in the workspace records the migrations that ran.
+- After the workspace has run a migration, you can delete it from the list.
 
 ## Ultracite
 

@@ -11,7 +11,6 @@
     "@ned/channels": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",
-    "umzug": "^3.8.3",
     "unstorage": "catalog:",
     "zod": "catalog:"
   }

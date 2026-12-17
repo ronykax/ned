@@ -18,11 +18,11 @@ Keep `INDEX.md` to what you need in every conversation. Put everything else in o
 
 Each chat has a folder in `chats`, named after its ID. This chat's folder is `chats/{chatId}`. A chat folder holds:
 
-- `messages.json`: the full history of the chat. It keeps the messages that are no longer in your context, so search it when you need something said earlier.
+- `messages.jsonl`: the full history of the chat, one message on each line. It keeps the messages that are no longer in your context, so search it when you need something said earlier.
 - `channel.json`: where the replies of the chat go, such as a Discord channel.
 - `*.job.json`: the jobs of the chat.
 
-The system writes `messages.json` and `channel.json`. Read them, but do not edit them. To see all chats, list the `chats` folder.
+The system writes `messages.jsonl` and `channel.json`. Read them, but do not edit them. To see all chats, list the `chats` folder.
 
 ### Jobs
 
