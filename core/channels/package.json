@@ -3,9 +3,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./schema": "./schema.ts"
   },
   "dependencies": {
+    "@ned/discord": "workspace:*",
+    "@ned/imessage": "workspace:*",
+    "@ned/tui": "workspace:*",
+    "ai": "catalog:",
     "zod": "catalog:"
   }
 }

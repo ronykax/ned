@@ -8,9 +8,10 @@
   "dependencies": {
     "@ai-sdk/provider-utils": "catalog:",
     "@ned/channels": "workspace:*",
+    "@ned/db": "workspace:*",
     "@ned/sandbox": "workspace:*",
-    "@ned/storage": "workspace:*",
     "ai": "catalog:",
+    "drizzle-orm": "catalog:",
     "isbinaryfile": "^6.0.0",
     "zod": "catalog:"
   }

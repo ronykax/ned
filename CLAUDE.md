@@ -16,14 +16,16 @@ Rony's personal agent.
 - Validate variables that only an entry point uses in that entry point, and add the package schema with `extends`.
 - Add each new variable to `.env.example`.
 
-### Storage
+### Drizzle
 
-Chats and jobs are files in the sandbox workspace. Each chat has a folder, `chats/<chat-id>/`, that holds its history in `messages.jsonl` with one message on each line, the place to send its replies in `channel.json`, and its jobs as `<name>.job.json`. The sandbox server serves the workspace with unstorage, and `@ned/storage` reads and writes it over HTTP. Each file is checked with its Zod schema when it is read. Write JSON files with `writeJson` from `@ned/storage`, which indents them; `storage.setItem` writes objects on one line.
+- Never edit files in `core/db/migrations/` by hand. This includes the SQL migrations, the `meta/` snapshots, and `_journal.json`. Hand edits break the next `bun run db:generate`.
+- To change the database, edit the TypeScript schema, then run `bun run db:generate` and `bun run db:migrate`.
+- If a migration is wrong, fix the schema and generate the migration again. Do NOT patch the SQL.
+- For SQL that the schema cannot express, such as `CREATE EXTENSION`, run `bun run db:generate -- --custom --name=<name>`. Write SQL only in the new file that this command creates. Do not change that file after you apply it.
 
-- To change the layout of a stored file, update its Zod schema, then add a migration to the end of the list in `core/storage/migrations.ts`: a `name` and an `up` function that rewrites the existing files. Apply it with `bun run storage:migrate`.
-- `storage:migrate` runs every migration in the list, in order, each time. Nothing records which ones ran, so a migration must change only files that are still in the old layout and leave all other files as they are.
-- Write migrations against the raw stored data. Do not import the current schemas into a migration, because they change after the migration is written.
-- After the workspace has run a migration, you can delete it from the list.
+### Chats
+
+Each channel builds a channel config: its `name` plus the IDs it needs to reply, such as `{ name: "discord", channelId }`. The `name` is the chat ID. Each channel exports the zod schema of its config from `schema.ts`, and `@ned/channels/schema` combines them into `channelSchema` and `Channel`. Each channel exports `respond(channel, text)` from `respond.ts` and gives the config to `runAgent`. Each job stores that config in `channel`, and the scheduler gives it to `respond` from `@ned/channels`, which calls the channel that `name` names.
 
 ## Ultracite
 

@@ -1,24 +1,28 @@
-import type { ChannelTarget } from "@ned/channels";
+import type { Channel } from "@ned/channels/schema";
+import { channelSchema } from "@ned/channels/schema";
+import { db } from "@ned/db";
+import { messages } from "@ned/db/schema";
 import { sandboxSession } from "@ned/sandbox";
-import { appendToChat, loadChat, saveChatChannel } from "@ned/storage/chats";
 import type {
   Experimental_Steering,
+  ModelMessage,
   StreamTextTransform,
   UserContent,
   UserModelMessage,
 } from "ai";
 import { experimental_createSteering, ToolLoopAgent } from "ai";
+import { and, asc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { compact } from "./compaction.ts";
 import instructions from "./instructions.md" with { type: "text" };
 import { bash } from "./tools/bash.ts";
+import { createJob } from "./tools/create-job.ts";
+import { deleteJob } from "./tools/delete-job.ts";
 import { edit } from "./tools/edit.ts";
+import { listJobs } from "./tools/list-jobs.ts";
 import { read } from "./tools/read.ts";
 import { sendFile } from "./tools/send-file.ts";
 import { write } from "./tools/write.ts";
-import { fillTemplate } from "./utils.ts";
-
-const MEMORY_INDEX_PATH = "memory/INDEX.md";
 
 const timeFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -38,7 +42,7 @@ const agent = new ToolLoopAgent({
   model: "meta/muse-ember-1.1",
   reasoning: "high",
   callOptionsSchema: z.object({
-    chatId: z.string(),
+    channel: channelSchema,
     channelInstructions: z.string().optional(),
   }),
   tools: {
@@ -47,18 +51,18 @@ const agent = new ToolLoopAgent({
     write,
     edit,
     send_file: sendFile,
+    create_job: createJob,
+    delete_job: deleteJob,
+    list_jobs: listJobs,
   },
+  toolsContext: { create_job: {} },
   providerOptions: { gateway: { caching: "auto" } },
   prepareCall: async ({ options, ...settings }) => {
     const indexFile = await sandboxSession.readTextFile({
-      path: MEMORY_INDEX_PATH,
+      path: "memory/INDEX.md",
     });
 
-    const sections = [
-      fillTemplate(instructions, { chatId: options.chatId }),
-      options.channelInstructions,
-      indexFile,
-    ]
+    const sections = [instructions, options.channelInstructions, indexFile]
       .map((section) => section?.trim())
       .filter((section): section is string => Boolean(section));
 
@@ -68,29 +72,40 @@ const agent = new ToolLoopAgent({
         role: "system" as const,
         content,
       })),
+      toolsContext: {
+        create_job: { channel: options.channel },
+      },
     };
   },
 });
 
-export type AgentTransform = StreamTextTransform<typeof agent.tools>;
+export const loadMessages = (chatId: string, afterId = 0) =>
+  db
+    .select({ id: messages.id, message: messages.message })
+    .from(messages)
+    .where(and(eq(messages.chatId, chatId), gt(messages.id, afterId)))
+    .orderBy(asc(messages.id));
+
+const appendMessages = async (chatId: string, newMessages: ModelMessage[]) => {
+  if (newMessages.length > 0) {
+    await db
+      .insert(messages)
+      .values(newMessages.map((message) => ({ chatId, message })));
+  }
+};
 
 export const runAgent = async ({
-  chatId,
-  content,
   channel,
+  content,
   channelInstructions,
   transform,
 }: {
-  chatId: string;
+  channel: Channel;
   content: Exclude<UserContent, string>;
-  channel?: ChannelTarget;
   channelInstructions?: string;
-  transform?: AgentTransform;
+  transform?: StreamTextTransform<typeof agent.tools>;
 }) => {
-  if (channel) {
-    await saveChatChannel(chatId, channel);
-  }
-
+  const chatId = channel.name;
   const userMessage: UserModelMessage = {
     role: "user",
     content: [
@@ -108,30 +123,22 @@ export const runAgent = async ({
   const steering = experimental_createSteering();
   steerings.set(chatId, steering);
 
-  await appendToChat(chatId, [userMessage]);
+  await appendMessages(chatId, [userMessage]);
 
   return agent.stream({
     messages: await compact({
       chatId,
-      history: await loadChat(chatId),
+      history: (await loadMessages(chatId)).map(({ message }) => message),
     }),
-    options: { chatId, channelInstructions },
+    options: { channel, channelInstructions },
     experimental_sandbox: sandboxSession,
     experimental_steering: steering,
     experimental_transform: transform,
     onStepEnd: async (step) => {
-      await appendToChat(chatId, [
+      await appendMessages(chatId, [
         ...(step.experimental_steeringMessages ?? []),
         ...step.response.messages,
       ]);
     },
   });
 };
-
-export type AgentResult = NonNullable<Awaited<ReturnType<typeof runAgent>>>;
-
-export interface ChannelSender {
-  instructions?: string;
-  send: (result: AgentResult) => Promise<void>;
-  transform?: AgentTransform;
-}

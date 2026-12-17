@@ -32,18 +32,3 @@ export const requireSandbox = (sandbox: SandboxSession | undefined) => {
 
   return sandbox;
 };
-
-const PLACEHOLDER = /\{(?<key>\w+)\}/gu;
-
-export const fillTemplate = (
-  template: string,
-  values: Record<string, string>
-) =>
-  template.replace(PLACEHOLDER, (...match) => {
-    const { key } = match.at(-1) as { key: string };
-    const value = values[key];
-    if (value === undefined) {
-      throw new Error(`No value for the {${key}} placeholder.`);
-    }
-    return value;
-  });

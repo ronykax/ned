@@ -1,10 +1,10 @@
-import { runAgent } from "@ned/agent";
-import type { ImessageTarget } from "@ned/channels";
 import { parseWebhook } from "@photon-ai/api/2026-07-01";
 import { createEnv } from "@t3-oss/env-core";
+import type { UserContent } from "ai";
 import { z } from "zod";
-import { createSender, sendContent, sendText } from "./channel.ts";
 import { env as channelEnv } from "./env.ts";
+import { respond } from "./respond.ts";
+import type { channelSchema } from "./schema.ts";
 
 const env = createEnv({
   server: {
@@ -14,35 +14,6 @@ const env = createEnv({
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,
 });
-
-interface IncomingText {
-  target: ImessageTarget;
-  text: string;
-}
-
-const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : String(error);
-
-const reply = async ({ target, text }: IncomingText) => {
-  try {
-    await sendContent(target, { type: "typing", active: true });
-
-    const { instructions, transform, send } = createSender(target);
-    const result = await runAgent({
-      chatId: "imessage",
-      content: [{ type: "text", text }],
-      channel: target,
-      channelInstructions: instructions,
-      transform,
-    });
-
-    if (result) {
-      await send(result);
-    }
-  } catch (error) {
-    await sendText(target, `Error: ${errorText(error)}`);
-  }
-};
 
 export default {
   fetch: async (request, { MESSAGES }) => {
@@ -64,18 +35,31 @@ export default {
 
     if (content.type === "text" && receivedBy) {
       await MESSAGES.send({
-        target: {
+        channel: {
           name: "imessage",
-          spaceId: space.id,
           senderId: receivedBy.id,
+          spaceId: space.id,
         },
-        text: `<context>\nSPACE ID: ${space.id}\nSENDER ID: ${receivedBy.id}\n\nUSER: ${sentBy.handle}\n</context>\n\n${content.text}`,
+        content: [
+          {
+            type: "text",
+            text: `<context>\nUSER: ${sentBy.handle}\n</context>\n\n${content.text}`,
+          },
+        ],
       });
     }
 
     return new Response();
   },
   queue: async ({ messages }) => {
-    await Promise.all(messages.map(({ body }) => reply(body)));
+    await Promise.all(
+      messages.map(({ body }) => respond(body.channel, body.content))
+    );
   },
-} satisfies ExportedHandler<Env, IncomingText>;
+} satisfies ExportedHandler<
+  Env,
+  {
+    channel: z.infer<typeof channelSchema>;
+    content: Exclude<UserContent, string>;
+  }
+>;

@@ -32,7 +32,8 @@ interface Transcript {
 
 type TranscriptAction =
   | TextStreamPart<ToolSet>
-  | { type: "user-message"; text: string };
+  | { type: "user-message"; text: string }
+  | { type: "history"; messages: ModelMessage[] };
 
 const initialTranscript: Transcript = {
   settled: [{ kind: "mascot", key: 0 }],
@@ -142,7 +143,10 @@ const assistantEntries = (
         }
       });
 
-export const transcriptOf = (history: ModelMessage[]): Transcript => {
+export const appendHistory = (
+  history: ModelMessage[],
+  transcript = initialTranscript
+): Transcript => {
   const toolStates = toolStatesOf(history);
   const entries = history.flatMap((message): EntryContent[] => {
     switch (message.role) {
@@ -154,7 +158,7 @@ export const transcriptOf = (history: ModelMessage[]): Transcript => {
         return [];
     }
   });
-  return settle(entries.reduce(append, initialTranscript));
+  return settle(entries.reduce(append, transcript));
 };
 
 export const reduceTranscript = (
@@ -162,6 +166,8 @@ export const reduceTranscript = (
   action: TranscriptAction
 ): Transcript => {
   switch (action.type) {
+    case "history":
+      return appendHistory(action.messages, transcript);
     case "user-message":
       return settle(append(transcript, { kind: "user", text: action.text }));
     case "steering-message":

@@ -3,8 +3,8 @@ import { z } from "zod";
 
 export const env = createEnv({
   server: {
-    SANDBOX_URL: z.url(),
-    SANDBOX_TOKEN: z.string(),
+    DATABASE_URL: z.url(),
+    DATABASE_AUTH_TOKEN: z.string().optional(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

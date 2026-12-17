@@ -2,14 +2,18 @@
   "name": "@ned/tui",
   "private": true,
   "type": "module",
+  "exports": {
+    "./respond": "./respond.ts",
+    "./schema": "./schema.ts"
+  },
   "dependencies": {
     "@ned/agent": "workspace:*",
-    "@ned/storage": "workspace:*",
     "ai": "catalog:",
     "ink": "^8.0.0",
     "ink-spinner": "^5.0.0",
     "react": "^19.3.1",
-    "string-width": "^9.0.0"
+    "string-width": "^9.0.0",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/react": "^19.3.0"

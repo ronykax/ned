@@ -1,17 +1,20 @@
 {
-  "name": "@ned/storage",
+  "name": "@ned/db",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./index.ts",
-    "./chats": "./records/chats.ts",
-    "./jobs": "./records/jobs.ts"
+    "./schema": "./schema.ts"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "@ned/channels": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",
-    "unstorage": "catalog:",
+    "drizzle-orm": "catalog:",
     "zod": "catalog:"
+  },
+  "devDependencies": {
+    "drizzle-kit": "1.0.0-rc.6"
   }
 }

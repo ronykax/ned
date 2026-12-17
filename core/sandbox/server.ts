@@ -2,9 +2,6 @@ import { parseEnv } from "node:util";
 import { createEnv } from "@t3-oss/env-core";
 import { $, file, write } from "bun";
 import { Elysia, t } from "elysia";
-import { createStorage } from "unstorage";
-import fsLiteDriver from "unstorage/drivers/fs-lite";
-import { createStorageHandler } from "unstorage/server";
 import { z } from "zod";
 
 const env = createEnv({
@@ -29,10 +26,6 @@ const commandEnv = Object.fromEntries(
 
 process.chdir(env.SANDBOX_WORKSPACE);
 
-const workspaceStorage = createStorage({
-  driver: fsLiteDriver({ base: "." }),
-});
-
 const app = new Elysia({ serve: { idleTimeout: 0 } })
   .onRequest(({ request, status }) => {
     if (
@@ -41,7 +34,6 @@ const app = new Elysia({ serve: { idleTimeout: 0 } })
       return status(401);
     }
   })
-  .mount("/storage", createStorageHandler(workspaceStorage))
   .post(
     "/run",
     async ({ body }) => {

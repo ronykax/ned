@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./channel": "./channel.ts"
+    "./respond": "./respond.ts",
+    "./schema": "./schema.ts"
   },
   "dependencies": {
     "@ned/agent": "workspace:*",
-    "@ned/channels": "workspace:*",
     "@photon-ai/api": "^0.14.0",
     "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",

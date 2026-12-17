@@ -12,7 +12,7 @@
       "@ai-sdk/provider-utils": "5.0.91",
       "@t3-oss/env-core": "^0.13.11",
       "ai": "^7.1.4",
-      "unstorage": "^2.0.0-beta.0",
+      "drizzle-orm": "1.0.0-rc.6",
       "zod": "^4.6.7"
     }
   },
@@ -21,12 +21,14 @@
     "channel:imessage": "bun run --cwd channels/imessage cf dev -- --env-file=../../.env",
     "channel:imessage:types": "bun run --cwd channels/imessage cf workers types",
     "channel:tui": "bun run --cwd channels/tui --env-file=../../.env .",
+    "db:generate": "bun run --cwd core/db --env-file=../../.env drizzle-kit generate",
+    "db:migrate": "bun run --cwd core/db --env-file=../../.env drizzle-kit migrate",
+    "db:studio": "bun run --cwd core/db --env-file=../../.env drizzle-kit studio",
     "deploy:imessage": "bun run --cwd channels/imessage cf deploy --secrets-file ../../.env",
     "lint": "ultracite check",
     "lint:fix": "ultracite fix",
     "sandbox": "bun run --cwd core/sandbox --env-file=../../.env server.ts",
     "scheduler": "bun run --cwd core/scheduler --env-file=../../.env .",
-    "storage:migrate": "bun run --cwd core/storage --env-file=../../.env migrate.ts",
     "typecheck": "bun check"
   },
   "devDependencies": {

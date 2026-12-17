@@ -3,10 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@ned/agent": "workspace:*",
     "@ned/channels": "workspace:*",
-    "@ned/discord": "workspace:*",
-    "@ned/imessage": "workspace:*",
-    "@ned/storage": "workspace:*"
+    "@ned/db": "workspace:*",
+    "drizzle-orm": "catalog:"
   }
 }

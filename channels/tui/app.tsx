@@ -1,11 +1,11 @@
-import { runAgent } from "@ned/agent";
+import { loadMessages, runAgent } from "@ned/agent";
 import type { ModelMessage, TextStreamPart, ToolSet } from "ai";
 import { Box, Static, Text } from "ink";
 import Spinner from "ink-spinner";
-import { useReducer, useState } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { PromptInput } from "./prompt-input.tsx";
 import type { Entry } from "./transcript.ts";
-import { reduceTranscript, textOf, transcriptOf } from "./transcript.ts";
+import { appendHistory, reduceTranscript, textOf } from "./transcript.ts";
 
 export const chatId = "tui";
 
@@ -74,15 +74,39 @@ const EntryView = ({ entry }: { entry: Entry }) => {
   }
 };
 
-export const App = ({ history }: { history: ModelMessage[] }) => {
+export const App = ({
+  history,
+}: {
+  history: { id: number; message: ModelMessage }[];
+}) => {
   const [transcript, dispatch] = useReducer(
     reduceTranscript,
-    history,
-    transcriptOf
+    history.map(({ message }) => message),
+    appendHistory
   );
+  const lastMessageId = useRef(history.at(-1)?.id ?? 0);
   const [pendingSteers, setPendingSteers] = useState<string[]>([]);
   const [runCount, setRunCount] = useState(0);
   const isRunning = runCount > 0;
+
+  const takeNewMessages = async () => {
+    const rows = await loadMessages(chatId, lastMessageId.current);
+    lastMessageId.current = rows.at(-1)?.id ?? lastMessageId.current;
+    return rows.map(({ message }) => message);
+  };
+
+  const showNewMessages = useEffectEvent(async () => {
+    dispatch({ type: "history", messages: await takeNewMessages() });
+  });
+
+  useEffect(() => {
+    if (isRunning) {
+      return;
+    }
+
+    const timer = setInterval(() => showNewMessages(), 5000);
+    return () => clearInterval(timer);
+  }, [isRunning]);
 
   const handlePart = (part: TextStreamPart<ToolSet>) => {
     if (part.type === "steering-message") {
@@ -107,7 +131,7 @@ export const App = ({ history }: { history: ModelMessage[] }) => {
 
     try {
       const result = await runAgent({
-        chatId,
+        channel: { name: "tui" },
         content: [{ type: "text", text: message }],
       });
 
@@ -118,6 +142,8 @@ export const App = ({ history }: { history: ModelMessage[] }) => {
         for await (const part of result.stream) {
           handlePart(part);
         }
+
+        await takeNewMessages();
       }
     } catch (error) {
       dispatch({ type: "error", error });

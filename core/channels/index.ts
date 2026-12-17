@@ -1,21 +1,21 @@
-import { z } from "zod";
+import * as discord from "@ned/discord/respond";
+import * as imessage from "@ned/imessage/respond";
+import * as tui from "@ned/tui/respond";
+import type { UserContent } from "ai";
+import type { Channel } from "./schema.ts";
 
-export const discordTarget = z.object({
-  name: z.literal("discord"),
-  channelId: z.string(),
-});
+type ChannelOf<Name extends Channel["name"]> = Extract<Channel, { name: Name }>;
 
-export const imessageTarget = z.object({
-  name: z.literal("imessage"),
-  spaceId: z.string(),
-  senderId: z.string(),
-});
+const channels: {
+  [Name in Channel["name"]]: {
+    respond: (
+      channel: ChannelOf<Name>,
+      content: Exclude<UserContent, string>
+    ) => Promise<void>;
+  };
+} = { discord, imessage, tui };
 
-export const channelTarget = z.discriminatedUnion("name", [
-  discordTarget,
-  imessageTarget,
-]);
-
-export type DiscordTarget = z.infer<typeof discordTarget>;
-export type ImessageTarget = z.infer<typeof imessageTarget>;
-export type ChannelTarget = z.infer<typeof channelTarget>;
+export const respond = <Name extends Channel["name"]>(
+  channel: ChannelOf<Name>,
+  content: Exclude<UserContent, string>
+) => channels[channel.name].respond(channel, content);

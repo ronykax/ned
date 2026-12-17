@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./channel": "./channel.ts"
+    "./respond": "./respond.ts",
+    "./schema": "./schema.ts"
   },
   "dependencies": {
     "@ned/agent": "workspace:*",
-    "@ned/channels": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "ai": "catalog:",
     "discord.js": "^14.28.1",
