@@ -26,7 +26,7 @@
     "lint:fix": "ultracite fix",
     "sandbox": "bun run --cwd core/sandbox --env-file=../../.env server.ts",
     "scheduler": "bun run --cwd core/scheduler --env-file=../../.env .",
-    "storage:apply-migration": "bun run --cwd core/storage --env-file=../../.env apply-migration.ts",
+    "storage:migrate": "bun run --cwd core/storage --env-file=../../.env migrate.ts",
     "typecheck": "bun check"
   },
   "devDependencies": {

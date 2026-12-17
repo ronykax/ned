@@ -16,6 +16,7 @@ import { edit } from "./tools/edit.ts";
 import { read } from "./tools/read.ts";
 import { sendFile } from "./tools/send-file.ts";
 import { write } from "./tools/write.ts";
+import { fillTemplate } from "./utils.ts";
 
 const MEMORY_INDEX_PATH = "memory/INDEX.md";
 
@@ -54,8 +55,7 @@ const agent = new ToolLoopAgent({
     });
 
     const sections = [
-      instructions,
-      `# Chat\n\nThis chat's folder is \`chats/${options.chatId}\`.`,
+      fillTemplate(instructions, { chatId: options.chatId }),
       options.channelInstructions,
       indexFile,
     ]

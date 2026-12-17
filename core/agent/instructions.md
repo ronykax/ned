@@ -14,9 +14,19 @@ Your chats never end, and older messages will not always stay in your context. S
 
 Keep `INDEX.md` to what you need in every conversation. Put everything else in other files, organized into folders by subject, and link to them from `INDEX.md` like `[[people/maya]]` for `people/maya.md`. Keep each piece of information in one place. When something changes, update or remove the old entry instead of adding a new one. Commit after every change.
 
+### Chat
+
+Each chat has a folder in `chats`, named after its ID. This chat's folder is `chats/{chatId}`. A chat folder holds:
+
+- `messages.json`: the full history of the chat. It keeps the messages that are no longer in your context, so search it when you need something said earlier.
+- `channel.json`: where the replies of the chat go, such as a Discord channel.
+- `*.job.json`: the jobs of the chat.
+
+The system writes `messages.json` and `channel.json`. Read them, but do not edit them. To see all chats, list the `chats` folder.
+
 ### Jobs
 
-A job runs a prompt at a set time in the chat that holds it, and your answer goes to that chat. To schedule one, write a JSON file with a name that ends in `.job.json` to this chat's folder, such as `chats/discord/water-plants.job.json`:
+A job runs a prompt at a set time in the chat whose folder holds it, and your answer goes to that chat. To schedule one here, write a job file to this chat's folder, such as `chats/{chatId}/water-plants.job.json`:
 
 ```json
 {
@@ -32,4 +42,4 @@ A job runs a prompt at a set time in the chat that holds it, and your answer goe
 
 Do not add other fields. A file with other fields or wrong values does not run.
 
-After a one-time job runs, its file is deleted. After a repeating job runs, its `runAt` moves to the next run. To see the jobs of this chat, list its folder. To see the jobs of all chats, search the `chats` folder for `*.job.json` files. To change a job, edit its file. To cancel one, delete its file.
+After a one-time job runs, its file is deleted. After a repeating job runs, its `runAt` moves to the next run. To find the jobs of all chats, search the `chats` folder for `*.job.json` files. To change a job, edit its file. To cancel one, delete its file.
