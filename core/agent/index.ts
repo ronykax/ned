@@ -18,7 +18,7 @@ import { read } from "./tools/read.ts";
 import { sendFile } from "./tools/send-file.ts";
 import { write } from "./tools/write.ts";
 
-const MEMORY_INDEX_PATH = "/workspace/memory/INDEX.md";
+const MEMORY_INDEX_PATH = "memory/INDEX.md";
 
 const timeFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "long",

@@ -15,7 +15,7 @@ const tail = (output: string) => {
 
 export const bash = tool({
   description:
-    "Run a bash command (Debian Linux) in the sandbox. Commands start in the working directory. " +
+    "Run a bash command on the host machine. Commands start in the working directory. " +
     "The result shows stdout, then stderr, then the exit code if it is not 0. " +
     "Output longer than 2000 lines or 50 KB is cut to its last part. " +
     "Use read, write, and edit for files instead of cat, echo, or sed.",

@@ -1,95 +1,60 @@
+import { treaty } from "@elysiajs/eden";
 import type { Experimental_SandboxSession } from "ai";
 import { env } from "./env.ts";
-import type { RunEvent } from "./server.ts";
+import type { App } from "./server.ts";
 
-const WORKING_DIRECTORY = "/workspace";
 const HEALTH_CHECK_TIMEOUT_MS = 2000;
 
-const authorization = `Bearer ${env.SANDBOX_TOKEN}`;
+const api = treaty<App>(env.SANDBOX_URL, {
+  headers: { authorization: `Bearer ${env.SANDBOX_TOKEN}` },
+});
 
 const notImplemented = () => Promise.reject(new Error("Not implemented"));
 
-const fileUrl = (path: string) => {
-  const url = new URL("/files", env.SANDBOX_URL);
-
-  url.searchParams.set("path", path);
-
-  return url;
-};
-
-const readBinaryFile = async ({
-  path,
-  abortSignal,
-}: {
-  path: string;
-  abortSignal?: AbortSignal;
-}) => {
-  const response = await fetch(fileUrl(path), {
-    headers: { authorization },
-    signal: abortSignal,
+export const isSandboxRunning = async () => {
+  const { error } = await api.health.get({
+    fetch: { signal: AbortSignal.timeout(HEALTH_CHECK_TIMEOUT_MS) },
   });
 
-  if (response.status === 404) {
-    return null;
-  }
-
-  if (!response.ok) {
-    throw new Error(await response.text());
-  }
-
-  return response.bytes();
+  return !error;
 };
 
-export const isSandboxRunning = () =>
-  fetch(new URL("/health", env.SANDBOX_URL), {
-    headers: { authorization },
-    signal: AbortSignal.timeout(HEALTH_CHECK_TIMEOUT_MS),
-  }).then(
-    (response) => response.ok,
-    () => false
-  );
-
 export const sandboxSession: Experimental_SandboxSession = {
-  description: `Debian Linux sandbox. The working directory is ${WORKING_DIRECTORY}.`,
+  description:
+    "A shell on the host machine. Relative paths resolve against the workspace folder.",
 
   run: async ({ command, workingDirectory, env: commandEnv, abortSignal }) => {
-    const response = await fetch(new URL("/run", env.SANDBOX_URL), {
-      method: "POST",
-      headers: { authorization, "content-type": "application/json" },
-      body: JSON.stringify({ command, workingDirectory, env: commandEnv }),
-      signal: abortSignal,
+    const { data, error } = await api.run.post(
+      { command, workingDirectory, env: commandEnv },
+      { fetch: { signal: abortSignal } }
+    );
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
+  },
+
+  readBinaryFile: async ({ path, abortSignal }) => {
+    const { data, error } = await api.files.get({
+      query: { path },
+      fetch: { signal: abortSignal },
     });
 
-    if (!response.ok) {
-      throw new Error(await response.text());
+    if (error?.status === 404) {
+      return null;
     }
 
-    const lines = (await response.text()).split("\n").filter(Boolean);
-    let stdout = "";
-    let stderr = "";
-    let exitCode: number | undefined;
-
-    for (const line of lines) {
-      const event: RunEvent = JSON.parse(line);
-
-      if ("stdout" in event) {
-        stdout += event.stdout;
-      } else if ("stderr" in event) {
-        stderr += event.stderr;
-      } else {
-        ({ exitCode } = event);
-      }
+    if (error) {
+      throw error;
     }
 
-    if (exitCode === undefined) {
-      throw new Error("The sandbox closed the stream before the command ended");
-    }
-
-    return { exitCode, stdout, stderr };
+    return new Uint8Array(data);
   },
 
   readTextFile: async ({ path, startLine = 1, endLine, abortSignal }) => {
-    const bytes = await readBinaryFile({ path, abortSignal });
+    const bytes = await sandboxSession.readBinaryFile({ path, abortSignal });
 
     if (!bytes) {
       return null;
@@ -102,18 +67,14 @@ export const sandboxSession: Experimental_SandboxSession = {
       .join("\n");
   },
 
-  readBinaryFile,
-
   writeTextFile: async ({ path, content, abortSignal }) => {
-    const response = await fetch(fileUrl(path), {
-      method: "PUT",
-      headers: { authorization },
-      body: content,
-      signal: abortSignal,
+    const { error } = await api.files.put(content, {
+      query: { path },
+      fetch: { signal: abortSignal },
     });
 
-    if (!response.ok) {
-      throw new Error(await response.text());
+    if (error) {
+      throw error;
     }
   },
 
